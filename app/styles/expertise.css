@@ -1,6 +1,7 @@
 .expertise-section {
   background: var(--dark-bg);
   color: var(--dark-text);
+  will-change: clip-path;
 }
 .expertise-section .section-label {
   background: var(--dark-surface);
@@ -19,21 +20,51 @@
   color: var(--dark-muted);
 }
 .capabilities {
+  position: relative;
   border-top: 1px solid var(--dark-line);
 }
 .capability {
+  position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 1fr 1.2fr 35px;
   align-items: start;
   gap: 30px;
-  padding-block: 28px;
+  padding: 30px 18px;
+  margin-inline: -18px;
   border-bottom: 1px solid var(--dark-line);
 }
+.capability > :not(.capability-sweep) {
+  position: relative;
+  z-index: 1;
+}
+.capability-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(90deg, rgba(229, 155, 134, 0.11), var(--dark-surface) 45%);
+  border-left: 2px solid var(--dark-accent);
+  transform: translateY(100%);
+  pointer-events: none;
+  will-change: transform;
+}
 .capability h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
   font-size: 27px;
   letter-spacing: -0.035em;
   line-height: 1.2;
   font-weight: 400;
+  transition:
+    transform 0.44s var(--ease-expo),
+    color 0.3s var(--ease-out);
+}
+.capability-num {
+  font-size: 10px;
+  color: var(--dark-accent);
+  opacity: 0.7;
+  transition: opacity 0.3s var(--ease-out);
 }
 .capability p {
   font-size: 13px;
@@ -46,16 +77,136 @@
   font-size: 8px;
   color: var(--dark-muted);
   margin-top: 14px;
+  transition: color 0.3s var(--ease-out);
 }
 .capability-symbol {
   font-size: 22px;
   color: var(--dark-muted);
   text-align: right;
+  transition:
+    transform 0.44s var(--ease-expo),
+    color 0.3s var(--ease-out);
+}
+
+/* Floating Cursor Blueprint Preview Card */
+.capability-floating-preview {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: 248px;
+  height: 154px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(26, 28, 24, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(229, 155, 134, 0.35);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.84;
+  transition:
+    opacity 0.28s var(--ease-out),
+    scale 0.38s var(--ease-expo);
+  will-change: transform, opacity;
+}
+.capability-floating-preview[data-visible="true"] {
+  opacity: 1;
+  scale: 1;
+}
+.cap-preview-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--dark-accent);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--dark-line);
+}
+.cap-blueprint-svg {
+  width: 100%;
+  height: 100px;
+  margin-top: 6px;
+}
+.bp-stroke {
+  fill: none;
+  stroke: #585b52;
+  stroke-width: 1.25;
+}
+.bp-dashed {
+  fill: none;
+  stroke: #585b52;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.bp-accent-stroke {
+  fill: none;
+  stroke: var(--dark-accent);
+  stroke-width: 1.5;
+}
+.bp-accent-curve {
+  fill: none;
+  stroke: var(--dark-accent);
+  stroke-width: 2;
+}
+.bp-accent-ring {
+  fill: none;
+  stroke: var(--dark-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 62px 50px;
+}
+.bp-accent-box {
+  fill: rgba(229, 155, 134, 0.14);
+  stroke: var(--dark-accent);
+  stroke-width: 1.25;
+}
+.bp-accent-fill {
+  fill: var(--dark-accent);
+}
+.bp-muted-fill {
+  fill: #64675d;
+}
+.bp-score-text {
+  fill: var(--dark-text);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .capabilities:hover .capability:not(:hover) {
+    opacity: 0.55;
+  }
+  .capability {
+    transition: opacity 0.3s var(--ease-out);
+  }
+  .capability:hover h3 {
+    transform: translateX(10px);
+    color: var(--dark-text);
+  }
+  .capability:hover .capability-num {
+    opacity: 1;
+  }
+  .capability:hover div > .eyebrow {
+    color: var(--dark-accent);
+  }
+  .capability:hover .capability-symbol {
+    color: var(--dark-accent);
+    transform: translate(5px, -5px);
+  }
+}
+@media (hover: none), (pointer: coarse), (max-width: 900px), (prefers-reduced-motion: reduce) {
+  .capability-floating-preview {
+    display: none;
+  }
 }
 @media (max-width: 1000px) {
   .capability {
     grid-template-columns: 1fr 1.1fr;
     gap: 20px;
+    padding-inline: 0;
+    margin-inline: 0;
   }
   .capability-symbol {
     display: none;

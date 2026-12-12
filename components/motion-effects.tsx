@@ -38,13 +38,13 @@ export function MotionEffects() {
           const animation = animate(
             element,
             {
-              opacity: [0.82, 1],
-              transform: [`translateY(${compact.matches ? 8 : 16}px)`, "translateY(0px)"],
+              opacity: [0, 1],
+              transform: [`translateY(${compact.matches ? 14 : 26}px)`, "translateY(0px)"],
             },
             {
-              duration: compact.matches ? 0.36 : 0.52,
+              duration: compact.matches ? 0.48 : 0.72,
               delay,
-              ease: [0.22, 1, 0.36, 1],
+              ease: [0.16, 1, 0.3, 1],
             },
           );
           animations.set(element, animation);

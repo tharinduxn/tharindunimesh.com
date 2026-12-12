@@ -10,7 +10,9 @@ import "./styles/process.css";
 import "./styles/contact.css";
 import "./styles/navigation.css";
 import "./styles/intro.css";
+import "./styles/creative-motion.css";
 import { Footer } from "@/components/footer";
+import { CreativeCursor } from "@/components/creative-cursor";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -70,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
+        <CreativeCursor />
         {children}
         <Footer />
       </body>

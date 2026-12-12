@@ -125,12 +125,23 @@ export function Header({ home = false }: { home?: boolean }) {
               aria-current={home && active === link.id ? "location" : undefined}
               onClick={() => closeMenu(link.id)}
             >
-              {link.label}
+              <span className="slot-roll">
+                <span className="slot-roll-primary">{link.label}</span>
+                <span className="slot-roll-clone" aria-hidden="true">
+                  {link.label}
+                </span>
+              </span>
             </Link>
           ))}
         </nav>
-        <Link className="nav-contact" href={`${home ? "" : "/"}#contact`}>
-          Let’s talk <Arrow />
+        <Link className="nav-contact" href={`${home ? "" : "/"}#contact`} data-magnetic>
+          <span className="slot-roll">
+            <span className="slot-roll-primary">Let’s talk</span>
+            <span className="slot-roll-clone" aria-hidden="true">
+              Let’s talk
+            </span>
+          </span>{" "}
+          <Arrow />
         </Link>
         <details className="mobile-menu" ref={menu}>
           <summary>

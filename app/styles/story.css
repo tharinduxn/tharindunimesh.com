@@ -10,6 +10,7 @@
 }
 .about-grid .section-heading {
   font-size: clamp(42px, 5.5vw, 72px);
+  perspective: 800px;
 }
 .about-copy {
   max-width: 470px;
@@ -21,26 +22,53 @@
   margin-bottom: 22px;
 }
 .about-copy .about-lead {
-  font-size: 21px;
+  font-size: 22px;
   color: var(--ink);
-  line-height: 1.65;
-  letter-spacing: -0.025em;
+  line-height: 1.6;
+  letter-spacing: -0.028em;
+  font-weight: 500;
 }
 .about-signature {
   display: flex;
   gap: 18px;
   align-items: center;
-  margin-top: 35px;
+  margin-top: 36px;
   font-size: 13px;
 }
-.signature-mark {
+.signature-orbit-wrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+}
+.signature-orbit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  will-change: transform;
+}
+.signature-orbit-text {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 7.4px;
+  letter-spacing: 0.14em;
+  fill: var(--muted);
+  text-transform: uppercase;
+}
+.signature-mark {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding-top: 7px;
+  background: var(--paper);
   border: 1px solid var(--line-strong);
   border-radius: 50%;
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.08em;
 }
@@ -51,6 +79,7 @@
   font-size: 8px;
 }
 .about-principles {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -64,7 +93,8 @@
   font-size: 8px;
 }
 .about-principles > p {
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 @media (max-width: 1000px) {
   .about-grid {

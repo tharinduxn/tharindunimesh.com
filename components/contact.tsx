@@ -6,16 +6,18 @@ export function Contact() {
     <section id="contact" className="contact-section" aria-labelledby="contact-heading">
       <div className="container section">
         <div className="section-label eyebrow">Make the next thing</div>
-        <div className="contact-top" data-reveal>
+        <div className="contact-top">
           <h2 id="contact-heading">
-            Have an idea?
+            <span className="contact-line-1">Have an idea?</span>
             <br />
-            <span>Let’s make it real.</span>
+            <span className="contact-line-2">Let’s make it real.</span>
           </h2>
           <a
             className="contact-round-link"
             href="mailto:tharinduxn@gmail.com"
             aria-label="Email Tharindu about your project"
+            data-magnetic="strong"
+            data-cursor="Email"
           >
             <Arrow />
           </a>

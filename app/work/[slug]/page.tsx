@@ -6,6 +6,7 @@ import { ProjectVisual } from "@/components/project-visual";
 import { Arrow } from "@/components/arrow";
 import { Header } from "@/components/header";
 import { MotionEffects } from "@/components/motion-effects";
+import { CaseStudyMotion } from "@/components/case-study-motion";
 
 export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }));
@@ -31,6 +32,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
     <>
       <Header />
       <MotionEffects key={slug} />
+      <CaseStudyMotion key={`motion-${slug}`} />
       <main className="case-study" id="main-content" tabIndex={-1}>
         <section className="case-intro container" data-page-enter>
           <div className="case-top-bar">
@@ -101,7 +103,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
         </div>
         <div className="case-next container">
           <span className="eyebrow">Keep exploring / Next project</span>
-          <Link href={`/work/${nextProject.slug}`}>
+          <Link href={`/work/${nextProject.slug}`} data-cursor="Next case">
             {nextProject.title}
             <Arrow />
           </Link>

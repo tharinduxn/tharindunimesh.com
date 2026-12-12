@@ -33,7 +33,13 @@ export function Hero() {
             </p>
             <div className="hero-actions">
               <a className="button button-dark" href="#work">
-                Explore selected work <Arrow direction="down" />
+                <span className="slot-roll">
+                  <span className="slot-roll-primary">Explore selected work</span>
+                  <span className="slot-roll-clone" aria-hidden="true">
+                    Explore selected work
+                  </span>
+                </span>{" "}
+                <Arrow direction="down" />
               </a>
               <a className="text-link" href="#contact">
                 Start a conversation <Arrow />
@@ -42,7 +48,7 @@ export function Hero() {
           </div>
         </div>
         <figure className="hero-portrait">
-          <div className="portrait-image-wrap">
+          <div className="portrait-image-wrap" data-cursor="Spotlight">
             <Image
               src="/images/tharindu-portrait.webp"
               alt="Tharindu Nimesh, rendered in a monochrome pattern of binary digits"
@@ -52,6 +58,7 @@ export function Hero() {
               loading="eager"
               fetchPriority="high"
             />
+            <span className="portrait-spotlight" aria-hidden="true" />
             <span className="portrait-index eyebrow" aria-hidden="true">
               The person behind the pixels
             </span>

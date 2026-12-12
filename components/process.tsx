@@ -1,3 +1,11 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
 const steps = [
   {
     name: "Discover",
@@ -37,6 +45,54 @@ const steps = [
 ];
 
 export function Process() {
+  const listRef = useRef<HTMLOListElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 769px)", () => {
+      const cards = gsap.utils.toArray<HTMLLIElement>(".process-card", list);
+      cards.forEach((card, index) => {
+        ScrollTrigger.create({
+          trigger: card,
+          start: "top 58%",
+          end: "bottom 36%",
+          onEnter: () => setActiveIndex(index),
+          onEnterBack: () => setActiveIndex(index),
+        });
+
+        const nextCard = cards[index + 1];
+        if (nextCard) {
+          const inner = card.querySelector<HTMLElement>(".process-card-surface");
+          if (inner) {
+            gsap.to(inner, {
+              scale: 0.935 - (cards.length - 1 - index) * 0.006,
+              y: -8,
+              opacity: 0.68,
+              ease: "none",
+              scrollTrigger: {
+                trigger: nextCard,
+                start: "top 72%",
+                end: "top 24%",
+                scrub: true,
+              },
+            });
+          }
+        }
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
     <section
       className="section container process-section"
@@ -57,13 +113,29 @@ export function Process() {
           Good work comes from asking, making, and paying attention. This is how I bring an idea
           into focus.
         </p>
-        <span className="process-footnote eyebrow">Thought → Form → Function</span>
+        <div className="process-status">
+          <span className="process-footnote eyebrow">Thought → Form → Function</span>
+          <span className="process-live-step eyebrow" aria-hidden="true">
+            0{activeIndex + 1} / 0{steps.length} · {steps[activeIndex].name}
+          </span>
+        </div>
       </div>
-      <ol className="process-steps">
+      <ol className="process-steps" ref={listRef}>
         {steps.map((step, index) => (
-          <li data-reveal key={step.name}>
-            <span className="process-number eyebrow">0{index + 1}</span>
-            <div>
+          <li
+            className="process-card"
+            data-active={activeIndex === index ? "true" : undefined}
+            style={{ "--card-index": index } as React.CSSProperties}
+            key={step.name}
+          >
+            <div className="process-card-surface">
+              <span className="process-line-accent" aria-hidden="true" />
+              <div className="process-card-top">
+                <span className="process-number eyebrow">Step 0{index + 1}</span>
+                <span className="process-watermark" aria-hidden="true">
+                  0{index + 1}
+                </span>
+              </div>
               <h3>
                 {step.name}
                 <span aria-hidden="true">↗</span>

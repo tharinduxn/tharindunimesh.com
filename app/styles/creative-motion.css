@@ -1,0 +1,437 @@
+/* ==========================================================================
+   Creative Motion Suite:
+   1. Velocity-Reactive Marquee Ribbon
+   2. Slot-Machine Text Roll Links & Liquid-Fill Magnetic Buttons
+   3. Custom Contextual Cursor with Velocity Physics
+   4. Hero 3D Portrait Spotlight Lens
+   5. Griflan Dual-Frame Project Card Hover Zoom-Out
+   6. Contact Convergence & Pulse Ring
+   7. Liquid Wave Variable-Weight Footer Wordmark
+   8. Cross-Document View Transitions
+   ========================================================================== */
+
+/* 1. Velocity-Reactive Kinetic Marquee Ribbon */
+.velocity-marquee {
+  position: relative;
+  overflow: hidden;
+  padding-block: 20px;
+  background: var(--dark-bg);
+  color: var(--dark-text);
+  border-block: 1px solid var(--dark-line);
+  user-select: none;
+}
+
+.velocity-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.velocity-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.velocity-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding-right: 28px;
+}
+
+.velocity-marquee-text {
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  transition: color 0.3s var(--ease-out);
+}
+
+.velocity-marquee:hover .velocity-marquee-text {
+  color: var(--dark-accent);
+}
+
+.velocity-marquee-star {
+  color: var(--dark-accent);
+  font-size: 14px;
+}
+
+/* 2. Dual-Layer Slot-Roll Links & Liquid-Fill Buttons */
+.slot-roll {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.slot-roll-primary,
+.slot-roll-clone {
+  grid-area: 1 / 1;
+  display: inline-block;
+  transition:
+    transform 0.46s var(--ease-expo),
+    color 0.3s var(--ease-out);
+}
+
+.slot-roll-clone {
+  transform: translateY(112%);
+  color: var(--accent);
+}
+
+.button-dark .slot-roll-clone {
+  color: var(--paper);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover .slot-roll-primary,
+  button:hover .slot-roll-primary {
+    transform: translateY(-112%);
+  }
+  a:hover .slot-roll-clone,
+  button:hover .slot-roll-clone {
+    transform: translateY(0%);
+  }
+}
+
+.button-dark {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.button-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 0.45s var(--ease-expo);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button-dark:hover::before {
+    transform: scaleY(1);
+    transform-origin: top center;
+  }
+}
+
+/* 3. Custom Contextual Cursor (desktop fine-pointer only) */
+.creative-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--paper);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0);
+  transition:
+    width 0.36s var(--ease-expo),
+    height 0.36s var(--ease-expo),
+    margin 0.36s var(--ease-expo),
+    background 0.28s var(--ease-out),
+    border-color 0.28s var(--ease-out),
+    opacity 0.25s var(--ease-out);
+  border: 1px solid transparent;
+  will-change: transform;
+}
+
+.creative-cursor[data-visible="true"] {
+  opacity: 1;
+}
+
+.creative-cursor[data-pressed="true"] {
+  scale: 0.85;
+}
+
+.creative-cursor-label {
+  font-size: 9px;
+  letter-spacing: 0.11em;
+  color: var(--paper);
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.22s var(--ease-out),
+    transform 0.32s var(--ease-expo);
+}
+
+.creative-cursor[data-mode="link"] {
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  margin-top: -16px;
+  background: rgba(158, 62, 40, 0.1);
+  border-color: var(--accent);
+}
+
+.creative-cursor[data-mode="ring"] {
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  background: transparent;
+  border-color: var(--paper);
+  mix-blend-mode: difference;
+}
+
+.creative-cursor[data-mode="label"] {
+  width: 94px;
+  height: 94px;
+  margin-left: -47px;
+  margin-top: -47px;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 16px 38px rgba(30, 31, 28, 0.25);
+}
+
+.creative-cursor[data-mode="drag"] {
+  width: 66px;
+  height: 66px;
+  margin-left: -33px;
+  margin-top: -33px;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.creative-cursor[data-mode="label"] .creative-cursor-label,
+.creative-cursor[data-mode="drag"] .creative-cursor-label {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .creative-cursor {
+    display: none;
+  }
+}
+
+/* 4. Hero 3D Portrait Radial Spotlight Lens */
+.portrait-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(229, 155, 134, 0.34),
+    rgba(246, 244, 238, 0.08) 45%,
+    transparent 75%
+  );
+  mix-blend-mode: screen;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.portrait-image-wrap[data-lit="true"] .portrait-spotlight {
+  opacity: 1;
+}
+
+/* 5. Warm Gallery-Mat Hover Framing on Selected Work */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-preview .project-visual {
+    transition:
+      transform 0.65s var(--ease-expo),
+      border-radius 0.65s var(--ease-expo),
+      box-shadow 0.65s var(--ease-expo);
+  }
+  .project-preview-link:hover .project-visual {
+    transform: scale(0.955);
+    border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(30, 31, 28, 0.16);
+  }
+  .has-creative-cursor .project-preview-link:hover .project-open {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* 6. Contact Opposing Line Convergence & Ambient Pulse Ring */
+.contact-line-1,
+.contact-line-2 {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.contact-line-1 {
+  color: var(--ink);
+}
+
+.contact-line-2 {
+  color: var(--muted);
+}
+
+.contact-round-link {
+  position: relative;
+}
+
+@keyframes contact-halo {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-round-link::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    pointer-events: none;
+    animation: contact-halo 2.6s var(--ease-out) infinite;
+  }
+}
+
+/* 7. Dual-Roll Arrow Micro-Interaction */
+@keyframes arrow-roll-ur {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(6px, -6px);
+    opacity: 0;
+  }
+  50% {
+    transform: translate(-6px, 6px);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes arrow-roll-down {
+  0% {
+    transform: rotate(135deg) translate(0, 0);
+    opacity: 1;
+  }
+  45% {
+    transform: rotate(135deg) translate(6px, -6px);
+    opacity: 0;
+  }
+  50% {
+    transform: rotate(135deg) translate(-6px, 6px);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(135deg) translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button-dark:hover .arrow--up-right,
+  .text-link:hover .arrow--up-right,
+  .contact-round-link:hover .arrow--up-right {
+    animation: arrow-roll-ur 0.48s var(--ease-expo);
+  }
+  .button-dark:hover .arrow--down {
+    animation: arrow-roll-down 0.48s var(--ease-expo);
+  }
+}
+
+/* 8. Monumental Horizon Wordmark (Eclipse Horizon Finale) */
+.footer-wordmark-stage {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  user-select: none;
+  cursor: pointer;
+  padding-bottom: 8px;
+}
+
+.footer-wordmark-display {
+  display: flex;
+  justify-content: flex-start;
+  align-items: baseline;
+  width: 100%;
+  font-size: clamp(56px, 20.1vw, 272px);
+  line-height: 0.85;
+  letter-spacing: -0.058em;
+  color: #f6f4ee;
+  text-shadow: 0 -10px 42px rgba(233, 184, 142, 0.12);
+  margin: 0;
+  padding: 22px 0 12px;
+}
+
+.footer-wordmark-char {
+  display: inline-block;
+  font-variation-settings: "wght" 400;
+  font-weight: 400;
+  transform-origin: bottom center;
+  transition: color 0.22s var(--ease-out);
+  will-change: transform, font-variation-settings;
+}
+
+.footer-wordmark-char[data-lit="true"] {
+  color: #f0b78c;
+}
+
+.footer-wordmark-char--accent {
+  color: #e9b88e;
+  margin-left: 0.008em;
+}
+
+@media (max-width: 600px) {
+  .footer-wordmark-display {
+    font-size: clamp(52px, 19.2vw, 108px);
+    padding: 12px 0 10px;
+  }
+}
+
+/* 9. Cross-Document View Transitions */
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes vt-sink {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0.3;
+    transform: translateY(-3%) scale(0.96);
+  }
+}
+
+@keyframes vt-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(3%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) {
+    animation-duration: 0.65s;
+  }
+  ::view-transition-old(root) {
+    animation: 0.65s cubic-bezier(0.7, 0, 0.25, 1) both vt-sink;
+  }
+  ::view-transition-new(root) {
+    animation: 0.65s cubic-bezier(0.16, 1, 0.3, 1) both vt-rise;
+  }
+}

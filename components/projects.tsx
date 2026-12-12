@@ -7,7 +7,7 @@ import { projects } from "@/lib/projects";
 import { Arrow } from "./arrow";
 import { ProjectVisual } from "./project-visual";
 
-const AUTOPLAY_DURATION = 6;
+const AUTOPLAY_DURATION = 6.5;
 const DRAG_CLICK_THRESHOLD = 8;
 
 function formatCount(n: number) {
@@ -68,22 +68,24 @@ export function Projects() {
     const currentSlide = slides[index];
     if (!currentSlide) return;
 
-    const preview = currentSlide.querySelector<HTMLElement>(".project-preview");
+    const visual = currentSlide.querySelector<HTMLElement>(".project-visual");
     const frames = currentSlide.querySelectorAll<HTMLElement>(
       ".browser-frame, .mobile-frame, .study-phone-back, .study-phone-front",
     );
+    const titleInner = currentSlide.querySelector<HTMLElement>(".project-title-inner");
     const copyItems = currentSlide.querySelectorAll<HTMLElement>("[data-slide-copy]");
 
-    if (preview) {
+    // Parallax window wipe inside .project-preview
+    if (visual) {
       gsap.fromTo(
-        preview,
-        { scale: 0.96, opacity: 0.6 },
+        visual,
+        { xPercent: direction * -14, scale: 1.08 },
         {
+          xPercent: 0,
           scale: 1,
-          opacity: 1,
-          duration: 0.78,
+          duration: 1.05,
           ease: "expo.out",
-          clearProps: "scale,opacity",
+          clearProps: "xPercent,scale",
           overwrite: "auto",
         },
       );
@@ -92,15 +94,29 @@ export function Projects() {
     if (frames.length) {
       gsap.fromTo(
         frames,
-        { x: direction * 24, y: 16, opacity: 0.7 },
+        { x: direction * 34, y: 18, opacity: 0.72 },
         {
           x: 0,
           y: 0,
           opacity: 1,
-          duration: 0.84,
-          stagger: 0.07,
+          duration: 1,
+          stagger: 0.08,
           ease: "expo.out",
           clearProps: "x,y,opacity",
+          overwrite: "auto",
+        },
+      );
+    }
+
+    if (titleInner) {
+      gsap.fromTo(
+        titleInner,
+        { yPercent: 108 },
+        {
+          yPercent: 0,
+          duration: 0.88,
+          ease: "expo.out",
+          clearProps: "transform",
           overwrite: "auto",
         },
       );
@@ -109,14 +125,14 @@ export function Projects() {
     if (copyItems.length) {
       gsap.fromTo(
         copyItems,
-        { x: direction * 26, opacity: 0 },
+        { y: 18, opacity: 0 },
         {
-          x: 0,
+          y: 0,
           opacity: 1,
-          duration: 0.68,
-          stagger: 0.045,
+          duration: 0.76,
+          stagger: 0.055,
           ease: "expo.out",
-          clearProps: "x,opacity",
+          clearProps: "y,opacity",
           overwrite: "auto",
         },
       );
@@ -187,7 +203,7 @@ export function Projects() {
       if (track) {
         gsap.to(track, {
           xPercent: -next * 100,
-          duration: immediate ? 0 : 0.82,
+          duration: immediate ? 0 : 0.95,
           ease: "expo.out",
           overwrite: "auto",
         });
@@ -247,7 +263,7 @@ export function Projects() {
           }
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0.22 },
     );
 
     observer.observe(section);
@@ -426,9 +442,100 @@ export function Projects() {
     }
   };
 
+  const handleShowcaseKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement | null)?.getAttribute("role") === "tab") return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      slideToIndex(activeRef.current + 1, { announce: true, directionOverride: 1 });
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      slideToIndex(activeRef.current - 1, { announce: true, directionOverride: -1 });
+    }
+  };
+
   const handlePreviewClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (suppressNextClickRef.current) {
       e.preventDefault();
+    }
+  };
+
+  const handlePreviewMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    if (e.pointerType !== "mouse" || reducedMotionRef.current || isDragging) return;
+    const link = e.currentTarget;
+    const preview = link.parentElement;
+    const rect = link.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const py = (e.clientY - rect.top) / Math.max(1, rect.height);
+    const nx = (px - 0.5) * 2;
+    const ny = (py - 0.5) * 2;
+
+    link.style.setProperty("--sheen-x", `${(px * 100).toFixed(1)}%`);
+    link.style.setProperty("--sheen-y", `${(py * 100).toFixed(1)}%`);
+    link.dataset.hovered = "true";
+
+    if (preview) {
+      gsap.to(preview, {
+        rotationY: nx * 3.5,
+        rotationX: -ny * 2.8,
+        transformPerspective: 1100,
+        duration: 0.5,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+    }
+
+    const backLayer = link.querySelector<HTMLElement>(".browser-frame, .study-phone-back");
+    const frontLayer = link.querySelector<HTMLElement>(".mobile-frame, .study-phone-front");
+
+    if (backLayer) {
+      gsap.to(backLayer, {
+        x: nx * -7,
+        y: ny * -5,
+        duration: 0.55,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+    }
+    if (frontLayer) {
+      gsap.to(frontLayer, {
+        x: nx * 13,
+        y: ny * 9,
+        duration: 0.55,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+    }
+  };
+
+  const handlePreviewLeave = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const link = e.currentTarget;
+    const preview = link.parentElement;
+    delete link.dataset.hovered;
+
+    if (preview) {
+      gsap.to(preview, {
+        rotationX: 0,
+        rotationY: 0,
+        duration: 0.7,
+        ease: "expo.out",
+        clearProps: "rotationX,rotationY,transformPerspective",
+        overwrite: "auto",
+      });
+    }
+
+    const layers = link.querySelectorAll<HTMLElement>(
+      ".browser-frame, .mobile-frame, .study-phone-back, .study-phone-front",
+    );
+    if (layers.length) {
+      gsap.to(layers, {
+        x: 0,
+        y: 0,
+        duration: 0.7,
+        ease: "expo.out",
+        clearProps: "x,y",
+        overwrite: "auto",
+      });
     }
   };
 
@@ -459,6 +566,7 @@ export function Projects() {
         role="region"
         aria-roledescription="carousel"
         aria-label="Selected projects showcase"
+        onKeyDown={handleShowcaseKeyDown}
       >
         <div className="sr-only" aria-live="polite" aria-atomic="true">
           {liveAnnouncement}
@@ -467,6 +575,7 @@ export function Projects() {
         <div
           className="project-slider-viewport"
           ref={viewportRef}
+          data-cursor="Drag"
           data-dragging={isDragging ? "true" : undefined}
           onPointerEnter={handlePointerEnter}
           onPointerLeave={handlePointerLeave}
@@ -490,12 +599,16 @@ export function Projects() {
                     <Link
                       href={`/work/${project.slug}`}
                       className="project-preview-link"
+                      data-cursor="View case"
                       draggable={false}
                       tabIndex={isActive ? 0 : -1}
                       aria-label={`Read the ${project.title} case study`}
                       onClick={handlePreviewClick}
+                      onPointerMove={handlePreviewMove}
+                      onPointerLeave={handlePreviewLeave}
                     >
                       <ProjectVisual project={project} priority={index === 0} />
+                      <span className="project-preview-sheen" aria-hidden="true" />
                       <span className="project-open" aria-hidden="true">
                         <Arrow />
                       </span>
@@ -504,13 +617,19 @@ export function Projects() {
 
                   <div className="project-info">
                     <div className="project-info-top">
-                      <span className="project-category eyebrow" data-slide-copy>
-                        {project.category}
-                      </span>
+                      <div className="project-eyebrow-row" data-slide-copy>
+                        <span className="project-folio eyebrow">{project.number}</span>
+                        <span className="project-folio-line" aria-hidden="true" />
+                        <span className="project-category eyebrow">{project.category}</span>
+                      </div>
 
-                      <h3 data-slide-copy>
-                        <Link href={`/work/${project.slug}`} tabIndex={isActive ? 0 : -1}>
-                          {project.title}
+                      <h3>
+                        <Link
+                          href={`/work/${project.slug}`}
+                          className="project-title-mask"
+                          tabIndex={isActive ? 0 : -1}
+                        >
+                          <span className="project-title-inner">{project.title}</span>
                         </Link>
                       </h3>
                       <p className="project-tagline" data-slide-copy>
@@ -536,7 +655,13 @@ export function Projects() {
                           href={`/work/${project.slug}`}
                           tabIndex={isActive ? 0 : -1}
                         >
-                          Explore case study <Arrow />
+                          <span className="slot-roll">
+                            <span className="slot-roll-primary">Explore case study</span>
+                            <span className="slot-roll-clone" aria-hidden="true">
+                              Explore case study
+                            </span>
+                          </span>{" "}
+                          <Arrow />
                         </Link>
                         <a
                           className="text-link"
@@ -564,7 +689,20 @@ export function Projects() {
         <div className="work-controls">
           <div className="work-progress">
             <span className="work-counter eyebrow" aria-hidden="true">
-              {formatCount(activeIndex + 1)} / {formatCount(projects.length)}
+              <span className="work-counter-slot">
+                <span
+                  className="work-counter-track"
+                  style={{ transform: `translateY(-${activeIndex * 100}%)` }}
+                >
+                  {projects.map((p, idx) => (
+                    <span key={p.slug} className="work-counter-digit">
+                      {formatCount(idx + 1)}
+                    </span>
+                  ))}
+                </span>
+              </span>
+              <span className="work-counter-sep">/</span>
+              <span>{formatCount(projects.length)}</span>
             </span>
 
             <div className="work-dots" role="tablist" aria-label="Selected projects">
@@ -607,6 +745,7 @@ export function Projects() {
               <button
                 type="button"
                 className="work-nav-btn"
+                data-magnetic
                 aria-pressed={isUserPaused}
                 aria-label={
                   isUserPaused ? "Resume automatic slideshow" : "Pause automatic slideshow"
@@ -629,6 +768,7 @@ export function Projects() {
             <button
               type="button"
               className="work-nav-btn"
+              data-magnetic
               aria-label="Previous project"
               onClick={() =>
                 slideToIndex(activeIndex - 1, { announce: true, directionOverride: -1 })
@@ -648,6 +788,7 @@ export function Projects() {
             <button
               type="button"
               className="work-nav-btn"
+              data-magnetic
               aria-label="Next project"
               onClick={() =>
                 slideToIndex(activeIndex + 1, { announce: true, directionOverride: 1 })
