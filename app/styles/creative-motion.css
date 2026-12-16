@@ -1,63 +1,15 @@
 /* ==========================================================================
    Creative Motion Suite:
-   1. Velocity-Reactive Marquee Ribbon
-   2. Slot-Machine Text Roll Links & Liquid-Fill Magnetic Buttons
-   3. Custom Contextual Cursor with Velocity Physics
-   4. Hero 3D Portrait Spotlight Lens
-   5. Griflan Dual-Frame Project Card Hover Zoom-Out
-   6. Contact Convergence & Pulse Ring
-   7. Liquid Wave Variable-Weight Footer Wordmark
-   8. Cross-Document View Transitions
+   1. Slot-Machine Text Roll Links & Liquid-Fill Magnetic Buttons
+   2. Custom Contextual Cursor with Velocity Physics
+   3. Hero 3D Portrait Spotlight Lens
+   4. Griflan Dual-Frame Project Card Hover Zoom-Out
+   5. Contact Convergence & Pulse Ring
+   6. Dual-Roll Arrow Micro-Interaction
+   7. Cross-Document View Transitions
    ========================================================================== */
 
-/* 1. Velocity-Reactive Kinetic Marquee Ribbon */
-.velocity-marquee {
-  position: relative;
-  overflow: hidden;
-  padding-block: 20px;
-  background: var(--dark-bg);
-  color: var(--dark-text);
-  border-block: 1px solid var(--dark-line);
-  user-select: none;
-}
-
-.velocity-marquee-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-}
-
-.velocity-marquee-group {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.velocity-marquee-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 28px;
-  padding-right: 28px;
-}
-
-.velocity-marquee-text {
-  font-size: clamp(18px, 2.2vw, 28px);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  white-space: nowrap;
-  transition: color 0.3s var(--ease-out);
-}
-
-.velocity-marquee:hover .velocity-marquee-text {
-  color: var(--dark-accent);
-}
-
-.velocity-marquee-star {
-  color: var(--dark-accent);
-  font-size: 14px;
-}
-
-/* 2. Dual-Layer Slot-Roll Links & Liquid-Fill Buttons */
+/* 1. Dual-Layer Slot-Roll Links & Liquid-Fill Buttons */
 .slot-roll {
   position: relative;
   display: inline-grid;
@@ -118,7 +70,7 @@
   }
 }
 
-/* 3. Custom Contextual Cursor (desktop fine-pointer only) */
+/* 2. Custom Contextual Cursor (desktop fine-pointer only) */
 .creative-cursor {
   position: fixed;
   top: 0;
@@ -217,7 +169,7 @@
   }
 }
 
-/* 4. Hero 3D Portrait Radial Spotlight Lens */
+/* 3. Hero 3D Portrait Radial Spotlight Lens */
 .portrait-spotlight {
   position: absolute;
   inset: 0;
@@ -237,7 +189,7 @@
   opacity: 1;
 }
 
-/* 5. Warm Gallery-Mat Hover Framing on Selected Work */
+/* 4. Warm Gallery-Mat Hover Framing on Selected Work */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .project-preview .project-visual {
     transition:
@@ -256,7 +208,7 @@
   }
 }
 
-/* 6. Contact Opposing Line Convergence & Ambient Pulse Ring */
+/* 5. Contact Opposing Line Convergence & Ambient Pulse Ring */
 .contact-line-1,
 .contact-line-2 {
   display: inline-block;
@@ -298,7 +250,7 @@
   }
 }
 
-/* 7. Dual-Roll Arrow Micro-Interaction */
+/* 6. Dual-Roll Arrow Micro-Interaction */
 @keyframes arrow-roll-ur {
   0% {
     transform: translate(0, 0);
@@ -348,56 +300,7 @@
   }
 }
 
-/* 8. Monumental Horizon Wordmark (Eclipse Horizon Finale) */
-.footer-wordmark-stage {
-  position: relative;
-  z-index: 2;
-  overflow: hidden;
-  user-select: none;
-  cursor: pointer;
-  padding-bottom: 8px;
-}
-
-.footer-wordmark-display {
-  display: flex;
-  justify-content: flex-start;
-  align-items: baseline;
-  width: 100%;
-  font-size: clamp(56px, 20.1vw, 272px);
-  line-height: 0.85;
-  letter-spacing: -0.058em;
-  color: #f6f4ee;
-  text-shadow: 0 -10px 42px rgba(233, 184, 142, 0.12);
-  margin: 0;
-  padding: 22px 0 12px;
-}
-
-.footer-wordmark-char {
-  display: inline-block;
-  font-variation-settings: "wght" 400;
-  font-weight: 400;
-  transform-origin: bottom center;
-  transition: color 0.22s var(--ease-out);
-  will-change: transform, font-variation-settings;
-}
-
-.footer-wordmark-char[data-lit="true"] {
-  color: #f0b78c;
-}
-
-.footer-wordmark-char--accent {
-  color: #e9b88e;
-  margin-left: 0.008em;
-}
-
-@media (max-width: 600px) {
-  .footer-wordmark-display {
-    font-size: clamp(52px, 19.2vw, 108px);
-    padding: 12px 0 10px;
-  }
-}
-
-/* 9. Cross-Document View Transitions */
+/* 7. Cross-Document View Transitions */
 @view-transition {
   navigation: auto;
 }

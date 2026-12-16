@@ -8,6 +8,7 @@ import "./styles/experience.css";
 import "./styles/expertise.css";
 import "./styles/process.css";
 import "./styles/contact.css";
+import "./styles/footer.css";
 import "./styles/navigation.css";
 import "./styles/intro.css";
 import "./styles/creative-motion.css";
