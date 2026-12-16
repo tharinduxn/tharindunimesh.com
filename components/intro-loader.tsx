@@ -38,8 +38,6 @@ export function IntroLoader() {
     const heroDesc = document.querySelector<HTMLElement>(".hero-description p");
     const heroActions = document.querySelectorAll<HTMLElement>(".hero-actions > *");
     const portraitWrap = document.querySelector<HTMLElement>(".portrait-image-wrap");
-    const portraitImg = document.querySelector<HTMLElement>(".portrait-image-wrap img");
-    const portraitCross = document.querySelector<HTMLElement>(".portrait-cross");
     const portraitCaption = document.querySelector<HTMLElement>(".hero-portrait figcaption");
     const logoEl = document.querySelector<HTMLElement>(".navigation .wordmark");
     const navItems = document.querySelectorAll<HTMLElement>(
@@ -53,8 +51,7 @@ export function IntroLoader() {
     const progress = stage.querySelector<HTMLElement>(".overture-progress-fill");
     const chars = stage.querySelectorAll<HTMLElement>(".overture-char");
 
-    const isDesktop = window.innerWidth >= 900;
-    const isMobile = window.innerWidth <= 600;
+    const isMobile = window.matchMedia("(width < 768px)").matches;
 
     const ctx = gsap.context(() => {
       gsap.set(stage, { visibility: "visible" });
@@ -237,7 +234,7 @@ export function IntroLoader() {
             top: targetPortraitRect.top,
             width: targetPortraitRect.width,
             height: targetPortraitRect.height,
-            borderRadius: "3px",
+            borderRadius: "6px",
             borderColor: "rgba(246, 244, 238, 0)",
             boxShadow: "0 0px 0px rgba(0, 0, 0, 0)",
             duration: 1.0,
@@ -357,43 +354,16 @@ export function IntroLoader() {
       );
     }, stage);
 
-    // Subtle 3D magnetic parallax on Hero portrait after entrance
-    let cleanupParallax: (() => void) | undefined;
-    if (isDesktop && portraitWrap && portraitImg && portraitCross) {
-      const xToWrap = gsap.quickTo(portraitWrap, "x", { duration: 0.7, ease: "power3.out" });
-      const yToWrap = gsap.quickTo(portraitWrap, "y", { duration: 0.7, ease: "power3.out" });
-      const xToImg = gsap.quickTo(portraitImg, "x", { duration: 0.9, ease: "power3.out" });
-      const yToImg = gsap.quickTo(portraitImg, "y", { duration: 0.9, ease: "power3.out" });
-      const rToCross = gsap.quickTo(portraitCross, "rotation", {
-        duration: 0.6,
-        ease: "power2.out",
-      });
-
-      const onMove = (e: PointerEvent) => {
-        const nx = e.clientX / window.innerWidth - 0.5;
-        const ny = e.clientY / window.innerHeight - 0.5;
-        xToWrap(nx * 12);
-        yToWrap(ny * 9);
-        xToImg(nx * -7);
-        yToImg(ny * -5);
-        rToCross(nx * 90);
-      };
-
-      window.addEventListener("pointermove", onMove, { passive: true });
-      cleanupParallax = () => window.removeEventListener("pointermove", onMove);
-    }
-
     const onMotionChange = () => {
       if (!motionPreference.matches) return;
-      cleanupParallax?.();
       ctx.revert();
+      document.documentElement.classList.remove("intro-playing");
       setDone(true);
     };
     motionPreference.addEventListener("change", onMotionChange);
 
     return () => {
       motionPreference.removeEventListener("change", onMotionChange);
-      cleanupParallax?.();
       ctx.revert();
     };
   }, []);

@@ -17,49 +17,15 @@ export function About() {
           </h2>
           <div className="about-copy">
             <p className="about-lead" data-scrub-words>
-              I’m Tharindu, a developer based in Matara, Sri Lanka. I care about the space where a
-              useful idea becomes something people can actually use.
+              I’m Tharindu, a developer based in Matara, Sri Lanka. I build web and mobile products
+              with React, Next.js, and Flutter.
             </p>
             <p data-reveal>
-              That means thinking beyond the screen. What is someone trying to do? Where does the
-              experience get in their way? How can the engineering make it feel simpler?
+              I start by asking what someone needs to do and what gets in their way. Studying
+              Management Information Systems at NSBM helps me see how the software fits into their
+              work.
             </p>
-            <p data-reveal>
-              I work across web and mobile, connecting React, Next.js, and Flutter with a product
-              mindset. Studying Management Information Systems at NSBM adds another lens:
-              understanding the people and processes behind the technology.
-            </p>
-            <div className="about-signature">
-              <span className="signature-orbit-wrap" aria-hidden="true">
-                <svg className="signature-orbit-svg" viewBox="0 0 100 100">
-                  <defs>
-                    <path
-                      id="tn-orbit-path"
-                      d="M 50,50 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"
-                    />
-                  </defs>
-                  <text className="signature-orbit-text">
-                    <textPath href="#tn-orbit-path" startOffset="0%">
-                      CURIOUS BY NATURE · BUILDER BY PRACTICE ·
-                    </textPath>
-                  </text>
-                </svg>
-                <span className="signature-mark">
-                  tn<span className="accent">.</span>
-                </span>
-              </span>
-              <div>
-                Tharindu Nimesh
-                <span className="eyebrow">Curious by nature. Builder by practice.</span>
-              </div>
-            </div>
           </div>
-        </div>
-        <div className="about-principles">
-          <span className="eyebrow">A few things I build by</span>
-          <p>Clarity over complexity.</p>
-          <p>Details that serve a purpose.</p>
-          <p>Care, all the way through.</p>
         </div>
       </div>
     </section>

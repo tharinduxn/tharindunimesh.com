@@ -9,74 +9,35 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 export function CreativeMotion() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
+    const hero = document.querySelector<HTMLElement>(".hero");
+    const portraitWrap = hero?.querySelector<HTMLElement>(".portrait-image-wrap");
+    if (!hero || !portraitWrap) return;
 
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const isDesktop = window.matchMedia("(min-width: 769px)").matches;
-    const accentColor =
-      getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#9e3e28";
-
-    const splits: SplitText[] = [];
-    const cleanups: (() => void)[] = [];
-
-    const ctx = gsap.context(() => {
-      // 1. HERO: Scroll-scrubbed alternating line drift & 3D portrait spotlight tilt
-      const hero = document.querySelector<HTMLElement>(".hero");
-      const heroMasks = hero
-        ? Array.from(hero.querySelectorAll<HTMLElement>(".hero-line-mask"))
-        : [];
-      const portraitWrap = hero?.querySelector<HTMLElement>(".portrait-image-wrap");
-      const portraitImg = hero?.querySelector<HTMLElement>(".portrait-image-wrap img");
-      const portraitCross = hero?.querySelector<HTMLElement>(".portrait-cross");
-
-      if (hero && heroMasks.length && isDesktop) {
-        const drifts = [-7, 9, -5];
-        heroMasks.forEach((mask, i) => {
-          gsap.to(mask, {
-            xPercent: drifts[i % drifts.length],
-            opacity: 0.22,
-            ease: "none",
+    const media = gsap.matchMedia();
+    media.add(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const drifts = [-2, 3, -1.5];
+        gsap
+          .timeline({
+            defaults: { ease: "none" },
             scrollTrigger: {
               trigger: hero,
               start: "top top",
               end: "bottom top",
               scrub: true,
             },
-          });
-        });
-      }
+          })
+          .to(".hero-line-mask", { xPercent: (i) => drifts[i], opacity: 0.65 }, 0)
+          .to(".portrait-image-wrap img", { yPercent: 3, scale: 1.08 }, 0)
+          .to(".portrait-cross", { rotation: 90 }, 0);
+      },
+      hero,
+    );
 
-      if (hero && portraitImg) {
-        gsap.to(portraitImg, {
-          yPercent: 11,
-          scale: 1.09,
-          ease: "none",
-          scrollTrigger: {
-            trigger: hero,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
-
-      if (hero && portraitCross) {
-        gsap.to(portraitCross, {
-          rotation: 180,
-          ease: "none",
-          scrollTrigger: {
-            trigger: hero,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
-
-      // Interactive 3D perspective tilt + cursor spotlight lens on portrait
-      if (finePointer && portraitWrap) {
+    media.add(
+      "(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+      () => {
         gsap.set(portraitWrap, { transformPerspective: 900, transformStyle: "preserve-3d" });
         const rotX = gsap.quickTo(portraitWrap, "rotationX", {
           duration: 0.45,
@@ -94,8 +55,8 @@ export function CreativeMotion() {
           portraitWrap.style.setProperty("--spot-x", `${(px * 100).toFixed(1)}%`);
           portraitWrap.style.setProperty("--spot-y", `${(py * 100).toFixed(1)}%`);
           portraitWrap.dataset.lit = "true";
-          rotY((px - 0.5) * 16);
-          rotX((0.5 - py) * 14);
+          rotY((px - 0.5) * 8);
+          rotX((0.5 - py) * 7);
         };
 
         const onPortraitLeave = () => {
@@ -106,13 +67,32 @@ export function CreativeMotion() {
 
         portraitWrap.addEventListener("pointermove", onPortraitMove, { passive: true });
         portraitWrap.addEventListener("pointerleave", onPortraitLeave, { passive: true });
-        cleanups.push(() => {
+        return () => {
           portraitWrap.removeEventListener("pointermove", onPortraitMove);
           portraitWrap.removeEventListener("pointerleave", onPortraitLeave);
-        });
-      }
+          delete portraitWrap.dataset.lit;
+          portraitWrap.style.removeProperty("--spot-x");
+          portraitWrap.style.removeProperty("--spot-y");
+        };
+      },
+    );
 
-      // 2. ABOUT: 3D masked SplitText heading + Scroll-Scrubbed Word Illumination + Orbit Stamp
+    return () => media.revert();
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const isDesktop = window.matchMedia("(min-width: 769px)").matches;
+    const accentColor =
+      getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#9e3e28";
+
+    const splits: SplitText[] = [];
+
+    const ctx = gsap.context(() => {
+      // 2. ABOUT: 3D masked SplitText heading + Scroll-Scrubbed Word Illumination
       const aboutHeading = document.querySelector<HTMLElement>("#about-heading");
       if (aboutHeading) {
         const split = SplitText.create(aboutHeading, { type: "lines", mask: "lines" });
@@ -190,47 +170,6 @@ export function CreativeMotion() {
         }
       }
 
-      // Continuous + scroll-accelerated spinning orbit stamp
-      const orbitSvg = document.querySelector<HTMLElement>(".signature-orbit-svg");
-      if (orbitSvg) {
-        let angle = 0;
-        let scrollSpin = 0;
-        const st = ScrollTrigger.create({
-          onUpdate: (self) => {
-            scrollSpin = gsap.utils.clamp(-3.5, 3.5, self.getVelocity() / 650);
-          },
-        });
-        const spinTick = (_time: number, dt: number) => {
-          const factor = Math.min(dt, 48) / 16.667;
-          scrollSpin *= 0.92;
-          angle = (angle + (0.28 + scrollSpin) * factor) % 360;
-          gsap.set(orbitSvg, { rotation: angle });
-        };
-        gsap.ticker.add(spinTick);
-        cleanups.push(() => {
-          st.kill();
-          gsap.ticker.remove(spinTick);
-        });
-      }
-
-      const principles = document.querySelector<HTMLElement>(".about-principles");
-      if (principles) {
-        const principleItems = principles.querySelectorAll<HTMLElement>(":scope > *");
-        gsap.from(principleItems, {
-          y: 22,
-          opacity: 0,
-          duration: 0.78,
-          stagger: 0.09,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: principles,
-            start: "top 86%",
-            once: true,
-          },
-        });
-      }
-
       // 3. EXPERTISE: Scroll-scrubbed expanding dark portal entry
       const expertise = document.querySelector<HTMLElement>(".expertise-section");
       if (expertise && isDesktop) {
@@ -254,9 +193,9 @@ export function CreativeMotion() {
       const showcase = document.querySelector<HTMLElement>(".project-showcase");
       if (showcase && isDesktop) {
         gsap.from(showcase, {
-          y: 36,
+          y: 16,
           opacity: 0,
-          duration: 0.95,
+          duration: 0.52,
           ease: "expo.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
@@ -306,7 +245,6 @@ export function CreativeMotion() {
     });
 
     return () => {
-      cleanups.forEach((fn) => fn());
       ctx.revert();
       splits.forEach((s) => s.revert());
     };

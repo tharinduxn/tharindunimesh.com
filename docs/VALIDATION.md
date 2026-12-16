@@ -27,7 +27,7 @@ The hero image uses an accurate responsive `sizes` hint and eager/high-priority 
 - `pnpm test:browser`: 12 passing viewport/route combinations. Homepage at 320, 360, 390, 768, 1024, and 1440px; each case study at 390 and 1440px.
 - Browser checks include horizontal overflow, image loading, internal fragment targets, one primary heading, uncaught page errors, and axe WCAG 2/2.1/2.2 A/AA tags supported by the runner.
 - The open mobile menu separately passes axe. Keyboard tests cover skip-to-content, menu opening, Escape, returned focus, section focus, and resize to desktop.
-- Clipboard tests cover actual copied text and permission-denied feedback. Email links target the supplied address. No contact form or email delivery backend is implied.
+- Clipboard tests cover actual copied text and permission-denied feedback. Email links target the supplied address.
 - Motion tests confirm a reveal runs, a live reduced-motion preference change stops it, and all core content plus native mobile navigation remain usable with JavaScript disabled.
 - Visual review covers desktop/mobile hero, project compositions, case studies, story, timeline, expertise, process, contact, and mobile navigation.
 - Unknown routes render the custom not-found page. Unknown dynamic case-study URLs use Next.js streaming behavior (HTTP 200 with a not-found view and `noindex`); ordinary unknown paths return HTTP 404.
@@ -38,7 +38,7 @@ The hero image uses an accurate responsive `sizes` hint and eager/high-priority 
 - Automated accessibility checks and keyboard review do not replace testing with a screen reader or people with disabilities. Physical iOS/Android device testing has not been performed.
 - Everlife and Go Surf imagery consists of actual captures of their public websites. Internly is explicitly an **interface study**, not a real app screenshot. See `ASSETS.md` for sources and the résumé/repository content discrepancy.
 - Project outcomes describe supplied capabilities, not measured conversion, revenue, or adoption. Biography and dates are based on the supplied résumé.
-- The contact action opens the visitor's mail client; copy-email requires browser clipboard support and provides fallback guidance on failure.
+- The contact form uses Resend. Local tests simulate the provider, so real inbox delivery requires separate verification. The direct email link and clipboard fallback work independently.
 - This work updates the existing local repository. No hosting configuration, deployment, push, or external account change was performed.
 
 ## Reproduce

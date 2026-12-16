@@ -121,21 +121,12 @@ export function Experience() {
       id="journey"
       aria-labelledby="journey-heading"
     >
-      <div className="section-top" data-reveal>
-        <div>
-          <div className="section-label eyebrow">The journey</div>
-          <h2 className="section-heading" id="journey-heading">
-            Different chapters.
-            <br />
-            <span className="muted">A growing perspective.</span>
-          </h2>
-        </div>
-        <p>
-          Learning how things work.
-          <br />
-          Then learning how to make them better.
-        </p>
-      </div>
+      <header className="section-intro" data-reveal>
+        <div className="section-label eyebrow">The journey</div>
+        <h2 className="section-heading" id="journey-heading">
+          Different chapters. <span className="muted">A growing perspective.</span>
+        </h2>
+      </header>
 
       <div className="journey-layout">
         <aside className="journey-aside" aria-hidden="true">

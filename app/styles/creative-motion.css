@@ -4,7 +4,7 @@
    2. Custom Contextual Cursor with Velocity Physics
    3. Hero 3D Portrait Spotlight Lens
    4. Griflan Dual-Frame Project Card Hover Zoom-Out
-   5. Contact Convergence & Pulse Ring
+   5. Contact Convergence
    6. Dual-Roll Arrow Micro-Interaction
    7. Cross-Document View Transitions
    ========================================================================== */
@@ -208,7 +208,7 @@
   }
 }
 
-/* 5. Contact Opposing Line Convergence & Ambient Pulse Ring */
+/* 5. Contact Opposing Line Convergence */
 .contact-line-1,
 .contact-line-2 {
   display: inline-block;
@@ -221,33 +221,6 @@
 
 .contact-line-2 {
   color: var(--muted);
-}
-
-.contact-round-link {
-  position: relative;
-}
-
-@keyframes contact-halo {
-  0% {
-    transform: scale(1);
-    opacity: 0.45;
-  }
-  100% {
-    transform: scale(1.36);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .contact-round-link::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: 50%;
-    border: 1px solid var(--accent);
-    pointer-events: none;
-    animation: contact-halo 2.6s var(--ease-out) infinite;
-  }
 }
 
 /* 6. Dual-Roll Arrow Micro-Interaction */
@@ -291,8 +264,7 @@
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .button-dark:hover .arrow--up-right,
-  .text-link:hover .arrow--up-right,
-  .contact-round-link:hover .arrow--up-right {
+  .text-link:hover .arrow--up-right {
     animation: arrow-roll-ur 0.48s var(--ease-expo);
   }
   .button-dark:hover .arrow--down {

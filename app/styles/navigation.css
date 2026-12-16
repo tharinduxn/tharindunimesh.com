@@ -103,9 +103,6 @@
 .mobile-menu {
   display: none;
 }
-.navigation + main .hero {
-  padding-top: 44px;
-}
 @media (max-width: 1120px) {
   .desktop-nav {
     gap: 18px;
@@ -199,8 +196,5 @@
   }
   .mobile-menu-footer .eyebrow {
     font-size: 10px;
-  }
-  .navigation + main .hero {
-    padding-top: 28px;
   }
 }

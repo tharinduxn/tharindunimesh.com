@@ -36,7 +36,7 @@ The visual language pairs warm ivory surfaces with charcoal type and terracotta 
 - **Stories behind the projects.** Dedicated case studies cover the problem, goal, process, solution, and outcome for Everlife Weddings, Go Surf Sri Lanka, and Internly.
 - **A complete personal story.** About, expertise, approach, and journey sections connect the projects to the person building them.
 - **Motion with room to breathe.** Section reveals, image movement, and desktop scrolling are paired with reduced-motion support and native touch scrolling.
-- **A direct way to connect.** Email, copy-to-clipboard, GitHub, and LinkedIn keep the next step simple.
+- **A direct way to connect.** A contact form sends messages through Resend. Visitors can also copy the email address or open their mail app.
 
 Core content and navigation remain available with JavaScript disabled. Internlyâ€™s authored device visual is labeled as an **interface study**; asset sources are recorded in [the asset notes](docs/ASSETS.md).
 
@@ -50,7 +50,7 @@ Core content and navigation remain available with JavaScript disabled. Internlyâ
 | Scrolling     | Lenis on supported desktop interactions, native scrolling on touch devices    |
 | Checks        | ESLint, Prettier, TypeScript, Playwright, axe, Lighthouse                     |
 
-The portfolio runs without environment variables, API keys, a database, or a contact-service backend. The contact action opens an email client.
+The portfolio runs without a database. The contact form needs a server-side Resend key for email delivery.
 
 ## Run locally
 
@@ -71,6 +71,16 @@ For a production build:
 pnpm build
 pnpm start
 ```
+
+## Contact email
+
+Copy [`.env.example`](.env.example) to `.env.local` if the file doesn't exist. Set the same variables on your host and restart the app after changing them.
+
+- Set `RESEND_API_KEY` to a Resend sending key. Keep it private and server-side.
+- Set `RESEND_FROM_EMAIL` to a bare sender address on your [verified domain](https://resend.com/domains). The [Resend test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) can only send to the email address on your Resend account.
+- Set `CONTACT_TO_EMAIL` to your inbox. It defaults to the public portfolio address.
+
+The [server action](app/contact-action.ts) sends one [HTML and plain-text notification](lib/contact-email.ts) to that inbox. Replying goes to the visitor. Without a key, visitors can still use the direct email link. The burst limit applies per server process. For multiple instances, configure shared rate limits on your host.
 
 ## Make it yours
 
@@ -103,6 +113,7 @@ Run browser checks with a local server running. They use an installed Chrome bro
 | `pnpm format:check`      | Check formatting                                                  |
 | `pnpm format`            | Format maintained source and documentation                        |
 | `pnpm test:browser`      | Check responsive layouts, images, anchors, and accessibility      |
+| `pnpm test:contact`      | Test the production build with simulated Resend responses         |
 | `pnpm test:interactions` | Check keyboard navigation, menus, and clipboard feedback          |
 | `pnpm test:motion`       | Check motion behavior, navigation, and content without JavaScript |
 | `pnpm audit:lighthouse`  | Generate local performance and accessibility reports              |

@@ -170,23 +170,6 @@ html.intro-seen .overture-stage {
   will-change: transform, filter;
 }
 
-.overture-flip-card .portrait-index {
-  position: absolute;
-  left: 20px;
-  bottom: 20px;
-  color: #deded8;
-  font-size: 8px;
-}
-
-.overture-flip-card .portrait-cross {
-  color: #e3e2d9;
-  position: absolute;
-  top: 12px;
-  right: 19px;
-  font-size: 22px;
-  font-weight: 300;
-}
-
 /* Dual-FLIP Signature Wordmark — matches .navigation .wordmark base metrics at scale(1) */
 .overture-signature {
   position: fixed;
@@ -224,8 +207,8 @@ html.intro-seen .overture-stage {
 .hero-line-mask {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  padding-bottom: 0.13em;
+  margin-bottom: -0.13em;
 }
 
 .hero-line-inner {
@@ -255,6 +238,9 @@ html.intro-seen .overture-stage {
     font-size: 26px;
     transform: translate(-50%, -50%) scale(1.95);
   }
+}
+
+@media (width < 768px) {
   .overture-flip-card {
     width: 176px;
     aspect-ratio: 1;

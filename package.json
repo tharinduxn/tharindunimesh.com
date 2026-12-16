@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test:browser": "node scripts/browser-check.mjs",
+    "test:contact": "node scripts/contact-check.mjs",
     "test:interactions": "node scripts/interaction-check.mjs",
     "test:motion": "node scripts/motion-check.mjs",
     "audit:lighthouse": "node scripts/lighthouse-check.mjs",
