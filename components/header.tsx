@@ -10,6 +10,7 @@ const links = [
   { id: "approach", label: "Approach" },
   { id: "work", label: "Work" },
   { id: "journey", label: "Journey" },
+  { id: "moments", label: "Moments" },
 ];
 
 export function Header({ home = false }: { home?: boolean }) {
@@ -26,21 +27,21 @@ export function Header({ home = false }: { home?: boolean }) {
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
-        const currentY = window.scrollY;
+        ticking = false;
+        const currentY = Math.max(0, window.scrollY);
         const delta = currentY - lastScrollY;
 
         setScrolled(currentY > 16);
 
         if (menu.current?.open || currentY <= 64) {
           setHidden(false);
-        } else if (delta > 6) {
-          setHidden(true);
-        } else if (delta < -6) {
-          setHidden(false);
+        } else if (Math.abs(delta) < 12) {
+          return;
+        } else {
+          setHidden(delta > 0);
         }
 
         lastScrollY = currentY;
-        ticking = false;
       });
     };
 

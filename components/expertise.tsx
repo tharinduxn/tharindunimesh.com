@@ -166,6 +166,7 @@ export function Expertise() {
   }, []);
 
   const handleEnter = useCallback((index: number, e: React.MouseEvent<HTMLDivElement>) => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     setHoveredIdx(index);
     setPreviewIdx(index);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -183,7 +184,12 @@ export function Expertise() {
   }, []);
 
   const handleLeave = useCallback((index: number, e: React.MouseEvent<HTMLDivElement>) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      !window.matchMedia(
+        "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+      ).matches
+    )
+      return;
     const sweep = sweepRefs.current[index];
     if (!sweep) return;
 

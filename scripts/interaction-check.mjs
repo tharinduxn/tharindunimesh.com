@@ -32,6 +32,7 @@ try {
   );
   const menu = page.locator(".mobile-menu");
   const toggle = menu.locator("summary");
+  await page.evaluate(() => window.scrollTo(0, 0));
   await toggle.click();
   await expect(menu).toHaveAttribute("open", "");
   const mobileAxe = await new AxeBuilder({ page })
@@ -44,11 +45,12 @@ try {
   await toggle.press("Enter");
   await page
     .getByRole("navigation", { name: "Mobile navigation" })
-    .getByRole("link", { name: "02 About" })
+    .getByRole("link", { name: "About" })
     .click();
   await expect(menu).not.toHaveAttribute("open", "");
   await expect(page).toHaveURL(/#about$/);
   await expect(page.locator("#about")).toBeFocused();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await toggle.click();
   await page.setViewportSize({ width: 1024, height: 900 });
   await expect(menu).not.toHaveAttribute("open", "");

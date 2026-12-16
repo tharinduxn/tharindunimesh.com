@@ -1,7 +1,7 @@
 .expertise-section {
   background: var(--dark-bg);
   color: var(--dark-text);
-  will-change: clip-path;
+  overflow: clip;
 }
 .expertise-section .section-label {
   background: var(--dark-surface);
@@ -11,7 +11,8 @@
   color: var(--dark-accent);
 }
 .expertise-section .section-top {
-  border-bottom-color: var(--dark-line);
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 .expertise-section .section-heading .muted {
   color: var(--dark-muted);
@@ -63,7 +64,7 @@
 .capability-num {
   font-size: 10px;
   color: var(--dark-accent);
-  opacity: 0.7;
+  opacity: 1;
   transition: opacity 0.3s var(--ease-out);
 }
 .capability p {
@@ -74,7 +75,7 @@
 }
 .capability div > .eyebrow {
   display: block;
-  font-size: 8px;
+  font-size: 10px;
   color: var(--dark-muted);
   margin-top: 14px;
   transition: color 0.3s var(--ease-out);
@@ -215,7 +216,18 @@
     font-size: 23px;
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 700px) {
+  .expertise-section .section-top {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .expertise-section .section-top > p {
+    justify-self: start;
+  }
+  .expertise-section .section-heading {
+    font-size: clamp(30px, 9.6vw, 48px);
+  }
   .capability {
     grid-template-columns: 1fr;
     gap: 10px 15px;
@@ -225,9 +237,13 @@
     font-size: 24px;
   }
   .capability p {
-    font-size: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+    max-width: none;
   }
   .capability div > .eyebrow {
-    font-size: 7px;
+    font-size: 10px;
+    margin-top: 10px;
+    letter-spacing: 0.065em;
   }
 }

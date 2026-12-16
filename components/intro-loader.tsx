@@ -22,7 +22,11 @@ export function IntroLoader() {
     if (!stage || !flipCard || !signature) return;
 
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionPreference.matches) return;
+    if (motionPreference.matches || window.location.hash || window.scrollY > 0) {
+      document.documentElement.classList.remove("intro-playing");
+      stage.hidden = true;
+      return;
+    }
 
     try {
       if (window.sessionStorage.getItem(INTRO_SEEN_KEY) === "true") {
@@ -52,6 +56,8 @@ export function IntroLoader() {
     const chars = stage.querySelectorAll<HTMLElement>(".overture-char");
 
     const isMobile = window.matchMedia("(width < 768px)").matches;
+    const initialWidth = window.innerWidth;
+    let intro: gsap.core.Timeline;
 
     const ctx = gsap.context(() => {
       gsap.set(stage, { visibility: "visible" });
@@ -126,6 +132,8 @@ export function IntroLoader() {
           setDone(true);
         },
       });
+      intro = tl;
+      if (isMobile) tl.timeScale(1.45);
 
       // Light gathers around the portrait as the signature rises.
       tl.fromTo(
@@ -193,8 +201,8 @@ export function IntroLoader() {
         tl.to(
           signature,
           {
-            left: targetLogoRect.left,
-            top: targetLogoRect.top,
+            x: targetLogoRect.left - sigStartLeft,
+            y: targetLogoRect.top - sigStartTop,
             scale: 1,
             duration: 0.9,
             ease: "expo.inOut",
@@ -230,10 +238,11 @@ export function IntroLoader() {
         tl.to(
           flipCard,
           {
-            left: targetPortraitRect.left,
-            top: targetPortraitRect.top,
-            width: targetPortraitRect.width,
-            height: targetPortraitRect.height,
+            x: targetPortraitRect.left - startLeft,
+            y: targetPortraitRect.top - startTop,
+            ...(isMobile
+              ? { scale: targetPortraitRect.width / startW }
+              : { width: targetPortraitRect.width, height: targetPortraitRect.height }),
             borderRadius: "6px",
             borderColor: "rgba(246, 244, 238, 0)",
             boxShadow: "0 0px 0px rgba(0, 0, 0, 0)",
@@ -354,16 +363,24 @@ export function IntroLoader() {
       );
     }, stage);
 
-    const onMotionChange = () => {
-      if (!motionPreference.matches) return;
-      ctx.revert();
-      document.documentElement.classList.remove("intro-playing");
-      setDone(true);
+    // A scroll or rotation invalidates the measured landing positions.
+    const finish = () => {
+      if (intro.progress() < 1) intro.progress(1);
     };
-    motionPreference.addEventListener("change", onMotionChange);
+    const onResize = () => {
+      if (window.innerWidth !== initialWidth) finish();
+    };
+    // GSAP compensates for dropped frames. Bound the actual wait on slow devices.
+    const deadline = window.setTimeout(finish, isMobile ? 2100 : 3000);
+    motionPreference.addEventListener("change", finish);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", finish, { passive: true, once: true });
 
     return () => {
-      motionPreference.removeEventListener("change", onMotionChange);
+      window.clearTimeout(deadline);
+      motionPreference.removeEventListener("change", finish);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", finish);
       ctx.revert();
     };
   }, []);

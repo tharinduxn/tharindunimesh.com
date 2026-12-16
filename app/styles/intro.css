@@ -160,7 +160,8 @@ html.intro-seen .overture-stage {
     0 36px 100px rgba(0, 0, 0, 0.75),
     0 0 0 1px rgba(229, 155, 134, 0.15);
   z-index: 3;
-  will-change: left, top, width, height, transform, opacity;
+  transform-origin: top left;
+  will-change: transform, opacity;
 }
 
 .overture-flip-card img {
@@ -189,7 +190,7 @@ html.intro-seen .overture-stage {
     0 2px 10px rgba(0, 0, 0, 0.85);
   z-index: 5;
   pointer-events: none;
-  will-change: left, top, transform, color, opacity;
+  will-change: transform, opacity;
 }
 
 .overture-char {
@@ -213,7 +214,6 @@ html.intro-seen .overture-stage {
 
 .hero-line-inner {
   display: block;
-  will-change: transform;
 }
 
 @media (max-width: 600px) {

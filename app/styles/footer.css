@@ -250,7 +250,7 @@
     grid-template-columns: 1fr;
     text-align: center;
     gap: 6px;
-    padding-block: 8px 28px;
+    padding-block: 8px calc(28px + env(safe-area-inset-bottom));
   }
 
   .footer-socials {

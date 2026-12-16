@@ -52,43 +52,57 @@ export function Process() {
     const list = listRef.current;
     if (!list) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-
     const mm = gsap.matchMedia();
+    mm.add(
+      "((max-width: 900px) or (max-height: 639px)) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const cards = Array.from(list.children);
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.intersectionRatio >= 0.6) setActiveIndex(cards.indexOf(entry.target));
+            }
+          },
+          { threshold: 0.6 },
+        );
+        cards.forEach((card) => observer.observe(card));
+        return () => observer.disconnect();
+      },
+    );
+    mm.add(
+      "(min-width: 901px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const cards = gsap.utils.toArray<HTMLLIElement>(".process-card", list);
+        cards.forEach((card, index) => {
+          ScrollTrigger.create({
+            trigger: card,
+            start: "top 58%",
+            end: "bottom 36%",
+            onEnter: () => setActiveIndex(index),
+            onEnterBack: () => setActiveIndex(index),
+          });
 
-    mm.add("(min-width: 769px)", () => {
-      const cards = gsap.utils.toArray<HTMLLIElement>(".process-card", list);
-      cards.forEach((card, index) => {
-        ScrollTrigger.create({
-          trigger: card,
-          start: "top 58%",
-          end: "bottom 36%",
-          onEnter: () => setActiveIndex(index),
-          onEnterBack: () => setActiveIndex(index),
-        });
-
-        const nextCard = cards[index + 1];
-        if (nextCard) {
-          const inner = card.querySelector<HTMLElement>(".process-card-surface");
-          if (inner) {
-            gsap.to(inner, {
-              scale: 0.935 - (cards.length - 1 - index) * 0.006,
-              y: -8,
-              opacity: 0.68,
-              ease: "none",
-              scrollTrigger: {
-                trigger: nextCard,
-                start: "top 72%",
-                end: "top 24%",
-                scrub: true,
-              },
-            });
+          const nextCard = cards[index + 1];
+          if (nextCard) {
+            const inner = card.querySelector<HTMLElement>(".process-card-surface");
+            if (inner) {
+              gsap.to(inner, {
+                scale: 0.935 - (cards.length - 1 - index) * 0.006,
+                y: -8,
+                opacity: 0.68,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: nextCard,
+                  start: "top 72%",
+                  end: "top 24%",
+                  scrub: true,
+                },
+              });
+            }
           }
-        }
-      });
-    });
+        });
+      },
+    );
 
     return () => mm.revert();
   }, []);
@@ -124,6 +138,7 @@ export function Process() {
         {steps.map((step, index) => (
           <li
             className="process-card"
+            data-reveal-mobile
             data-active={activeIndex === index ? "true" : undefined}
             style={{ "--card-index": index } as React.CSSProperties}
             key={step.name}

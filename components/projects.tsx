@@ -298,7 +298,11 @@ export function Projects() {
           onPointerMove={moveDrag}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
-          onLostPointerCapture={endDrag}
+          onLostPointerCapture={(e) => {
+            // Touch starts with implicit capture on the link. Its release bubbles
+            // when we transfer capture to the slider for a horizontal swipe.
+            if (e.target === e.currentTarget) endDrag(e);
+          }}
           onDragStart={(e) => e.preventDefault()}
           onWheel={handleWheel}
           onClickCapture={(e) => {

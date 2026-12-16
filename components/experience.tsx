@@ -57,62 +57,73 @@ export function Experience() {
     const fill = railFillRef.current;
     if (!timeline || !fill) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) {
-      gsap.set(fill, { scaleY: 1 });
-      return;
-    }
-
-    const setScaleY = gsap.quickTo(fill, "scaleY", {
-      duration: 0.35,
-      ease: "power3.out",
-    });
-
-    let rafId = 0;
-
-    const updateOnScroll = () => {
-      rafId = 0;
-      const rect = timeline.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const anchor = vh * 0.52;
-
-      const total = Math.max(1, rect.height);
-      const rawProgress = (anchor - rect.top) / total;
-      const clamped = Math.min(1, Math.max(0, rawProgress));
-      setScaleY(clamped);
-
-      let closest = 0;
-      let minDist = Infinity;
-      itemRefs.current.forEach((el, index) => {
-        if (!el) return;
-        const itemRect = el.getBoundingClientRect();
-        const itemCenter = itemRect.top + Math.min(itemRect.height * 0.35, 90);
-        const dist = Math.abs(itemCenter - anchor);
-        if (dist < minDist) {
-          minDist = dist;
-          closest = index;
-        }
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const setScaleY = gsap.quickTo(fill, "scaleY", {
+        duration: 0.35,
+        ease: "power3.out",
       });
 
-      setActiveIndex((prev) => (prev === closest ? prev : closest));
-    };
+      let rafId = 0;
 
-    const requestUpdate = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateOnScroll);
-      }
-    };
+      const updateOnScroll = () => {
+        rafId = 0;
+        const rect = timeline.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const anchor = vh * 0.52;
 
-    updateOnScroll();
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate, { passive: true });
+        const total = Math.max(1, rect.height);
+        const rawProgress = (anchor - rect.top) / total;
+        const clamped = Math.min(1, Math.max(0, rawProgress));
+        setScaleY(clamped);
 
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", requestUpdate);
-      window.removeEventListener("resize", requestUpdate);
-      gsap.killTweensOf(fill);
-    };
+        let closest = 0;
+        let minDist = Infinity;
+        itemRefs.current.forEach((el, index) => {
+          if (!el) return;
+          const itemRect = el.getBoundingClientRect();
+          const itemCenter = itemRect.top + Math.min(itemRect.height * 0.35, 90);
+          const dist = Math.abs(itemCenter - anchor);
+          if (dist < minDist) {
+            minDist = dist;
+            closest = index;
+          }
+        });
+
+        setActiveIndex((prev) => (prev === closest ? prev : closest));
+      };
+
+      const requestUpdate = () => {
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(updateOnScroll);
+        }
+      };
+
+      // Only measure milestone positions while the timeline is near the viewport.
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            requestUpdate();
+            window.addEventListener("scroll", requestUpdate, { passive: true });
+            window.addEventListener("resize", requestUpdate, { passive: true });
+          } else {
+            window.removeEventListener("scroll", requestUpdate);
+            window.removeEventListener("resize", requestUpdate);
+          }
+        },
+        { rootMargin: "120px 0px" },
+      );
+      observer.observe(timeline);
+
+      return () => {
+        observer.disconnect();
+        if (rafId) window.cancelAnimationFrame(rafId);
+        window.removeEventListener("scroll", requestUpdate);
+        window.removeEventListener("resize", requestUpdate);
+        gsap.killTweensOf(fill);
+      };
+    });
+    return () => media.revert();
   }, []);
 
   return (
@@ -185,7 +196,9 @@ export function Experience() {
                   data-active={isActive ? "true" : undefined}
                   data-passed={isPassed ? "true" : undefined}
                   data-current={milestone.current ? "true" : undefined}
-                  onMouseEnter={() => setHoveredIndex(index)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setHoveredIndex(index);
+                  }}
                   onFocus={() => setHoveredIndex(index)}
                   onBlur={() => setHoveredIndex(null)}
                 >

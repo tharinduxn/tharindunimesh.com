@@ -15,7 +15,7 @@ export function CreativeMotion() {
 
     const media = gsap.matchMedia();
     media.add(
-      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      "(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
       () => {
         const drifts = [-2, 3, -1.5];
         gsap
@@ -81,173 +81,170 @@ export function CreativeMotion() {
   }, []);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
+    const media = gsap.matchMedia();
+    media.add(
+      "(min-width: 901px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const accentColor =
+          getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() ||
+          "#9e3e28";
 
-    const isDesktop = window.matchMedia("(min-width: 769px)").matches;
-    const accentColor =
-      getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#9e3e28";
+        const splits: SplitText[] = [];
 
-    const splits: SplitText[] = [];
+        // 2. ABOUT: 3D masked SplitText heading + Scroll-Scrubbed Word Illumination
+        const aboutHeading = document.querySelector<HTMLElement>("#about-heading");
+        if (aboutHeading) {
+          const split = SplitText.create(aboutHeading, { type: "lines", mask: "lines" });
+          splits.push(split);
+          const lines = split.lines as HTMLElement[];
 
-    const ctx = gsap.context(() => {
-      // 2. ABOUT: 3D masked SplitText heading + Scroll-Scrubbed Word Illumination
-      const aboutHeading = document.querySelector<HTMLElement>("#about-heading");
-      if (aboutHeading) {
-        const split = SplitText.create(aboutHeading, { type: "lines", mask: "lines" });
-        splits.push(split);
-        const lines = split.lines as HTMLElement[];
+          if (lines.length) {
+            const targetColors = lines.map((line) => {
+              const nested = line.querySelector<HTMLElement>("span");
+              return getComputedStyle(nested || line).color;
+            });
 
-        if (lines.length) {
-          const targetColors = lines.map((line) => {
-            const nested = line.querySelector<HTMLElement>("span");
-            return getComputedStyle(nested || line).color;
-          });
+            gsap.set(lines, {
+              yPercent: 112,
+              rotationX: -55,
+              transformOrigin: "50% 100%",
+              opacity: 0,
+              color: accentColor,
+            });
 
-          gsap.set(lines, {
-            yPercent: 112,
-            rotationX: -55,
-            transformOrigin: "50% 100%",
-            opacity: 0,
-            color: accentColor,
-          });
-
-          ScrollTrigger.create({
-            trigger: aboutHeading,
-            start: "top 82%",
-            once: true,
-            onEnter: () => {
-              const tl = gsap.timeline();
-              tl.to(lines, {
-                yPercent: 0,
-                rotationX: 0,
-                opacity: 1,
-                duration: 1,
-                stagger: 0.09,
-                ease: "expo.out",
-                clearProps: "transform,opacity",
-              });
-              lines.forEach((line, i) => {
-                tl.to(
-                  line,
-                  {
-                    color: targetColors[i],
-                    duration: 0.6,
-                    ease: "power2.out",
-                    clearProps: "color",
-                  },
-                  0.24 + i * 0.09,
-                );
-              });
-            },
-          });
+            ScrollTrigger.create({
+              trigger: aboutHeading,
+              start: "top 82%",
+              once: true,
+              onEnter: () => {
+                const tl = gsap.timeline();
+                tl.to(lines, {
+                  yPercent: 0,
+                  rotationX: 0,
+                  opacity: 1,
+                  duration: 1,
+                  stagger: 0.09,
+                  ease: "expo.out",
+                  clearProps: "transform,opacity",
+                });
+                lines.forEach((line, i) => {
+                  tl.to(
+                    line,
+                    {
+                      color: targetColors[i],
+                      duration: 0.6,
+                      ease: "power2.out",
+                      clearProps: "color",
+                    },
+                    0.24 + i * 0.09,
+                  );
+                });
+              },
+            });
+          }
         }
-      }
 
-      // Scroll-scrubbed word-by-word reading illumination on .about-lead
-      const scrubLead = document.querySelector<HTMLElement>("[data-scrub-words]");
-      if (scrubLead) {
-        const wordSplit = SplitText.create(scrubLead, { type: "words" });
-        splits.push(wordSplit);
-        const words = wordSplit.words as HTMLElement[];
-        if (words.length) {
+        // Scroll-scrubbed word-by-word reading illumination on .about-lead
+        const scrubLead = document.querySelector<HTMLElement>("[data-scrub-words]");
+        if (scrubLead) {
+          const wordSplit = SplitText.create(scrubLead, { type: "words" });
+          splits.push(wordSplit);
+          const words = wordSplit.words as HTMLElement[];
+          if (words.length) {
+            gsap.fromTo(
+              words,
+              { opacity: 0.18 },
+              {
+                opacity: 1,
+                stagger: 0.06,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: scrubLead,
+                  start: "top 82%",
+                  end: "bottom 46%",
+                  scrub: true,
+                },
+              },
+            );
+          }
+        }
+
+        // 3. EXPERTISE: Scroll-scrubbed expanding dark portal entry
+        const expertise = document.querySelector<HTMLElement>(".expertise-section");
+        if (expertise) {
           gsap.fromTo(
-            words,
-            { opacity: 0.18 },
+            expertise,
+            { clipPath: "inset(0% 4.2% 0% 4.2% round 28px)" },
             {
-              opacity: 1,
-              stagger: 0.06,
+              clipPath: "inset(0% 0% 0% 0% round 0px)",
               ease: "none",
               scrollTrigger: {
-                trigger: scrubLead,
-                start: "top 82%",
-                end: "bottom 46%",
+                trigger: expertise,
+                start: "top 88%",
+                end: "top 22%",
                 scrub: true,
               },
             },
           );
         }
-      }
 
-      // 3. EXPERTISE: Scroll-scrubbed expanding dark portal entry
-      const expertise = document.querySelector<HTMLElement>(".expertise-section");
-      if (expertise && isDesktop) {
-        gsap.fromTo(
-          expertise,
-          { clipPath: "inset(0% 4.2% 0% 4.2% round 28px)" },
-          {
-            clipPath: "inset(0% 0% 0% 0% round 0px)",
-            ease: "none",
+        // 4. SELECTED WORK: Clean one-time architectural curtain reveal (unclipped afterwards)
+        const showcase = document.querySelector<HTMLElement>(".project-showcase");
+        if (showcase) {
+          gsap.from(showcase, {
+            y: 16,
+            opacity: 0,
+            duration: 0.52,
+            ease: "expo.out",
+            clearProps: "transform,opacity",
             scrollTrigger: {
-              trigger: expertise,
-              start: "top 88%",
-              end: "top 22%",
-              scrub: true,
+              trigger: showcase,
+              start: "top 84%",
+              once: true,
             },
-          },
-        );
-      }
+          });
+        }
 
-      // 4. SELECTED WORK: Clean one-time architectural curtain reveal (unclipped afterwards)
-      const showcase = document.querySelector<HTMLElement>(".project-showcase");
-      if (showcase && isDesktop) {
-        gsap.from(showcase, {
-          y: 16,
-          opacity: 0,
-          duration: 0.52,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: showcase,
-            start: "top 84%",
-            once: true,
-          },
-        });
-      }
-
-      // 5. CONTACT: Scroll-scrubbed opposing headline convergence
-      const contactLine1 = document.querySelector<HTMLElement>(".contact-line-1");
-      const contactLine2 = document.querySelector<HTMLElement>(".contact-line-2");
-      const contactTop = document.querySelector<HTMLElement>(".contact-top");
-      if (contactTop && contactLine1 && contactLine2 && isDesktop) {
-        gsap.fromTo(
-          contactLine1,
-          { xPercent: -8, opacity: 0.25 },
-          {
-            xPercent: 0,
-            opacity: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: contactTop,
-              start: "top 88%",
-              end: "top 42%",
-              scrub: true,
+        // 5. CONTACT: Scroll-scrubbed opposing headline convergence
+        const contactLine1 = document.querySelector<HTMLElement>(".contact-line-1");
+        const contactLine2 = document.querySelector<HTMLElement>(".contact-line-2");
+        const contactTop = document.querySelector<HTMLElement>(".contact-top");
+        if (contactTop && contactLine1 && contactLine2) {
+          gsap.fromTo(
+            contactLine1,
+            { xPercent: -8, opacity: 0.25 },
+            {
+              xPercent: 0,
+              opacity: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: contactTop,
+                start: "top 88%",
+                end: "top 42%",
+                scrub: true,
+              },
             },
-          },
-        );
-        gsap.fromTo(
-          contactLine2,
-          { xPercent: 10, opacity: 0.25 },
-          {
-            xPercent: 0,
-            opacity: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: contactTop,
-              start: "top 88%",
-              end: "top 42%",
-              scrub: true,
+          );
+          gsap.fromTo(
+            contactLine2,
+            { xPercent: 10, opacity: 0.25 },
+            {
+              xPercent: 0,
+              opacity: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: contactTop,
+                start: "top 88%",
+                end: "top 42%",
+                scrub: true,
+              },
             },
-          },
-        );
-      }
-    });
-
-    return () => {
-      ctx.revert();
-      splits.forEach((s) => s.revert());
-    };
+          );
+        }
+        return () => splits.forEach((s) => s.revert());
+      },
+    );
+    return () => media.revert();
   }, []);
 
   return null;

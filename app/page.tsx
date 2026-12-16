@@ -2,6 +2,7 @@ import { Hero } from "@/components/hero";
 import { Projects } from "@/components/projects";
 import { About } from "@/components/about";
 import { Experience } from "@/components/experience";
+import { Moments } from "@/components/moments";
 import { Expertise } from "@/components/expertise";
 import { Process } from "@/components/process";
 import { Contact } from "@/components/contact";
@@ -24,6 +25,7 @@ export default function Home() {
         <Process />
         <Projects />
         <Experience />
+        <Moments />
         <Contact />
       </main>
     </>

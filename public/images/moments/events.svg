@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500">
+  <defs>
+    <linearGradient id="stage" x2="0" y2="1">
+      <stop stop-color="#48212a"/><stop offset=".62" stop-color="#d25835"/><stop offset="1" stop-color="#ffca73"/>
+    </linearGradient>
+    <g id="person"><circle cy="-55" r="19"/><path d="M-42 26Q-42-30-25-35L-9-41H9L25-35Q42-30 42 26Z"/></g>
+    <g id="row">
+      <use href="#person" x="0"/><use href="#person" x="78" y="17"/><use href="#person" x="155" y="7"/>
+      <use href="#person" x="229" y="13"/><use href="#person" x="304"/><use href="#person" x="381" y="14"/>
+      <use href="#person" x="457" y="-4"/><use href="#person" x="534" y="12"/><use href="#person" x="610"/>
+    </g>
+    <g id="rig"><path stroke="#39202a" stroke-width="6" d="M0 0H600M0 23H600"/>
+      <path fill="none" stroke="#39202a" stroke-width="3" d="M0 0l40 23 40-23 40 23 40-23 40 23 40-23 40 23 40-23 40 23 40-23 40 23 40-23 40 23 40-23 40 23"/></g>
+  </defs>
+  <path fill="url(#stage)" d="M0 0H600V500H0Z"/>
+  <use href="#rig" y="40"/>
+  <path fill="#fff1ac" opacity=".32" d="M81 75L260 386H450ZM520 75L123 386H340ZM208 75L-34 386H124ZM392 75L478 386H643Z"/>
+  <path fill="#ffe198" opacity=".32" d="M75 75L0 344V190ZM523 75L600 324V210ZM297 75L180 379H400Z"/>
+  <g fill="#fff4ce" stroke="#57242a" stroke-width="5">
+    <circle cx="80" cy="73" r="10"/><circle cx="207" cy="73" r="10"/><circle cx="297" cy="73" r="10"/><circle cx="393" cy="73" r="10"/><circle cx="521" cy="73" r="10"/>
+  </g>
+  <rect x="162" y="140" width="276" height="155" rx="3" fill="#612531" stroke="#f6ae74" stroke-width="4"/>
+  <circle cx="300" cy="218" r="57" fill="#f99254"/>
+  <g fill="none" stroke="#ffecb6" stroke-width="2">
+    <ellipse cx="300" cy="218" rx="107" ry="28" transform="rotate(-20 300 218)"/>
+    <ellipse cx="300" cy="218" rx="90" ry="24" transform="rotate(36 300 218)"/>
+    <circle cx="300" cy="218" r="40"/>
+  </g>
+  <g fill="#3e1b26">
+    <circle cx="308" cy="268" r="13"/>
+    <path d="M282 342L289 292Q309 271 327 293L336 344ZM279 304H339L329 370H287Z"/>
+    <path fill="none" stroke="#3e1b26" stroke-width="9" d="M319 294L341 285L355 266"/>
+    <path d="M0 347H600V378H0Z"/>
+  </g>
+  <use href="#row" transform="translate(0 392)" fill="#803330"/>
+  <use href="#row" transform="translate(-48 440) scale(1.15)" fill="#49202a"/>
+  <use href="#row" transform="translate(-7 505) scale(1.6)" fill="#241a24"/>
+</svg>

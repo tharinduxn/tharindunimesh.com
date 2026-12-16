@@ -95,13 +95,13 @@
   line-height: 0.85;
   font-weight: 500;
   letter-spacing: -0.06em;
-  color: var(--line);
+  color: #85867f;
   font-variant-numeric: tabular-nums;
   user-select: none;
   transition: color 0.4s var(--ease-out);
 }
 .process-card[data-active="true"] .process-watermark {
-  color: rgba(158, 62, 40, 0.22);
+  color: var(--accent);
 }
 .process-steps h3 {
   display: flex;
@@ -162,7 +162,7 @@
     padding: 26px 24px;
   }
 }
-@media (max-width: 768px) {
+@media (max-width: 900px), (max-height: 639px) {
   .process-section {
     display: block;
   }
@@ -170,14 +170,16 @@
     position: static;
     margin-bottom: 32px;
   }
-  .process-intro .section-heading br:last-child {
+  .process-intro .muted br {
     display: none;
   }
   .process-intro .section-heading {
-    font-size: 42px;
+    font-size: clamp(30px, 9.4vw, 48px);
+    margin-top: 18px;
   }
   .process-intro p {
-    margin-top: 20px;
+    margin-top: 16px;
+    max-width: 52ch;
   }
   .process-status {
     display: none;
@@ -189,18 +191,49 @@
     position: static;
   }
   .process-card-surface {
-    padding: 22px 20px;
+    padding: 20px;
+    will-change: auto;
+    box-shadow: var(--shadow-sm);
+  }
+  .process-card-top {
+    margin-bottom: 8px;
+  }
+  .process-output {
+    margin-top: 14px;
+    font-size: 10px;
   }
   .process-watermark {
-    font-size: 40px;
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    font-size: 36px;
   }
   .process-steps h3 {
-    font-size: 30px;
+    font-size: 28px;
+    line-height: 1.15;
+  }
+  .process-steps h3 span {
+    display: none;
   }
   .process-steps h4 {
-    font-size: 13.5px;
+    font-size: 14px;
+    margin: 12px 0 4px;
   }
   .process-steps p {
-    font-size: 12.5px;
+    font-size: 14px;
+    line-height: 1.62;
+    max-width: none;
+  }
+}
+@media (min-width: 600px) and (max-width: 900px) {
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .process-card:last-child {
+    grid-column: 1 / -1;
+  }
+  .process-card-surface {
+    height: 100%;
   }
 }

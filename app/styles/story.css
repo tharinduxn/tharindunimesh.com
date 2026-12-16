@@ -42,12 +42,13 @@
     margin-top: 28px;
   }
   .about-grid .section-heading {
-    font-size: clamp(40px, 10.5vw, 60px);
+    font-size: clamp(37px, 10.5vw, 54px);
   }
   .about-copy .about-lead {
     font-size: 18px;
   }
   .about-copy p {
-    font-size: 14px;
+    font-size: 15px;
+    line-height: 1.7;
   }
 }

@@ -1,86 +1,93 @@
 "use client";
 
 import { useEffect } from "react";
-import { animate } from "framer-motion/dom/mini";
+
+// Cached routes can remain mounted with their main content hidden.
+function activeMain() {
+  return Array.from(document.querySelectorAll("main")).find((main) => main.getClientRects().length);
+}
 
 /** Progressive enhancement: server-rendered content is always visible. */
 export function MotionEffects() {
   useEffect(() => {
-    const compact = window.matchMedia("(max-width: 600px)");
-    const animations = new Map<HTMLElement, ReturnType<typeof animate>>();
-    const visited = new Set<Element>();
-    const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
-    const entrances = document.querySelectorAll<HTMLElement>("[data-page-enter]");
+    const main = activeMain();
+    if (!main) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const compact = window.matchMedia("(max-width: 900px), (pointer: coarse)");
+    const running = new Set<Animation>();
+    const seen = new WeakSet<Element>();
 
-    entrances.forEach((element) => {
-      const animation = animate(
-        element,
-        { transform: ["translateY(6px)", "translateY(0px)"] },
-        { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+    function reveal(element: Element, delay = 0) {
+      const small = compact.matches;
+      const animation = element.animate(
+        [
+          { opacity: 0, transform: "translateY(" + (small ? 12 : 22) + "px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        {
+          duration: small ? 380 : 600,
+          delay,
+          easing: "cubic-bezier(.2,.8,.25,1)",
+          fill: "backwards",
+        },
       );
-      animations.set(element, animation);
-      animation.then(() => {
-        element.style.removeProperty("transform");
-        animations.delete(element);
-      });
-    });
+      running.add(animation);
+      animation.onfinish = () => running.delete(animation);
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        let batchIndex = 0;
-        for (const entry of entries) {
-          if (!entry.isIntersecting || !(entry.target instanceof HTMLElement)) continue;
-          const element = entry.target;
-          visited.add(element);
-          observer.unobserve(element);
-          const delay = Math.min(batchIndex * 0.05, 0.15);
-          batchIndex += 1;
-          const animation = animate(
-            element,
-            {
-              opacity: [0, 1],
-              transform: [`translateY(${compact.matches ? 14 : 26}px)`, "translateY(0px)"],
-            },
-            {
-              duration: compact.matches ? 0.48 : 0.72,
-              delay,
-              ease: [0.16, 1, 0.3, 1],
-            },
-          );
-          animations.set(element, animation);
-          animation.then(() => {
-            element.style.removeProperty("opacity");
-            element.style.removeProperty("transform");
-            animations.delete(element);
-          });
+        let order = 0;
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting || !motion.matches || seen.has(target)) continue;
+          observer.unobserve(target);
+          seen.add(target);
+          // Never hide content a visitor is already reading on resize or deep link.
+          if (target.getBoundingClientRect().top > innerHeight * 0.48) {
+            reveal(target, Math.min(order++ * 35, 105));
+          }
         }
       },
-      { threshold: 0.08 },
+      { threshold: 0.04 },
     );
-
-    elements.forEach((element) => {
-      if (!visited.has(element)) observer.observe(element);
-    });
-
-    return () => {
+    function stop() {
       observer.disconnect();
-      animations.forEach((animation, element) => {
-        animation.stop();
-        element.style.removeProperty("opacity");
-        element.style.removeProperty("transform");
+      running.forEach((animation) => animation.cancel());
+      running.clear();
+    }
+    const sync = () => {
+      stop();
+      if (!motion.matches) return;
+      const selector = compact.matches
+        ? "[data-reveal], [data-reveal-mobile], .about-grid h2, .about-lead, .process-intro, .work-header, .project-showcase, .moment-album, .contact-info, .case-main-visual"
+        : "[data-reveal], .moment-album";
+      main.querySelectorAll(selector).forEach((element) => {
+        if (!seen.has(element)) observer.observe(element);
       });
+    };
+    sync();
+    if (motion.matches)
+      main.querySelectorAll("[data-page-enter]").forEach((element) => reveal(element));
+    motion.addEventListener("change", sync);
+    compact.addEventListener("change", sync);
+    return () => {
+      stop();
+      motion.removeEventListener("change", sync);
+      compact.removeEventListener("change", sync);
     };
   }, []);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 768px) and (pointer: fine)");
+    const desktop = window.matchMedia(
+      "(min-width: 901px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
     let disposed = false;
     let generation = 0;
     let stopScroll: (() => void) | undefined;
     let loadingScroll = false;
     const imageCleanups = new Set<() => void>();
     const visited = new Set<Element>();
-    const visuals = document.querySelectorAll<HTMLElement>(".project-visual");
+    const visuals = activeMain()?.querySelectorAll<HTMLElement>(".project-visual");
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -128,7 +135,8 @@ export function MotionEffects() {
       observer.disconnect();
       imageCleanups.forEach((cleanup) => cleanup());
       imageCleanups.clear();
-      visuals.forEach((element) => {
+      if (!desktop.matches || disposed) return;
+      visuals?.forEach((element) => {
         if (!visited.has(element)) observer.observe(element);
       });
     };

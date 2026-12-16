@@ -310,3 +310,10 @@
     animation: 0.65s cubic-bezier(0.16, 1, 0.3, 1) both vt-rise;
   }
 }
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 300ms;
+  }
+}

@@ -27,16 +27,11 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const introSessionGate = `try {
-  if (sessionStorage.getItem("tharinduxn-intro-seen") === "true") {
-    document.documentElement.classList.add("intro-seen");
-  } else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.documentElement.classList.add("intro-playing");
-  }
-} catch {
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.documentElement.classList.add("intro-playing");
-  }
+const introSessionGate = `if (location.pathname === "/" && !location.hash &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let seen = false;
+  try { seen = sessionStorage.getItem("tharinduxn-intro-seen") === "true"; } catch {}
+  document.documentElement.classList.add(seen ? "intro-seen" : "intro-playing");
 }`;
 
 export const metadata: Metadata = {
@@ -65,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >

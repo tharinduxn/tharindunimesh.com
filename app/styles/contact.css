@@ -239,7 +239,7 @@
     gap: 18px;
   }
   .contact-top h2 {
-    font-size: min(11.6cqi, 72px);
+    font-size: min(11.6cqi, 62px);
     margin-block: 18px;
   }
   .contact-description {
@@ -263,5 +263,15 @@
   .contact-recipient {
     padding-bottom: 16px;
     margin-bottom: 20px;
+  }
+  .contact-form textarea {
+    min-height: 100px;
+    height: 100px;
+    max-height: 50dvh;
+  }
+}
+@media (max-width: 900px) {
+  .contact-form :is(input, textarea) {
+    scroll-margin-block: 24px;
   }
 }
