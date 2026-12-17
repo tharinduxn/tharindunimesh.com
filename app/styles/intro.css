@@ -21,15 +21,16 @@
     --intro-sun-offset: calc(1.83 * var(--intro-size));
     --intro-sun-x: calc(50% + var(--intro-sun-offset));
     --intro-sun-y: calc(var(--intro-horizon) - 0.19 * var(--intro-size));
-    --intro-dawn: 875ms;
-    --intro-sweep: intro-sweep 660ms cubic-bezier(0.56, 0, 0.27, 1) both;
-    --intro-ink: 1250ms;
-    --intro-enter: 1550ms;
-    --intro-duration: 2250ms;
+    --intro-dawn: 1450ms;
+    --intro-sweep: intro-sweep 820ms cubic-bezier(0.56, 0, 0.27, 1) both;
+    --intro-ink: calc(var(--intro-dawn) + 460ms);
+    --intro-enter: calc(var(--intro-dawn) + 850ms);
+    --intro-duration: 4250ms;
+    --intro-settle: calc(var(--intro-duration) - var(--intro-enter));
   }
 
   html.intro-playing .creative-cursor {
-    visibility: hidden;
+    animation: intro-unveil 180ms linear var(--intro-enter) reverse backwards;
   }
 
   html.intro-playing .overture-stage {
@@ -42,7 +43,8 @@
     touch-action: manipulation;
     color: var(--paper);
     background: linear-gradient(#111310, #211c1a 38%, #59362a 52%, #211e19 52%, var(--sea) 74%);
-    animation: intro-stage var(--intro-duration) linear both;
+    /* Release the page as soon as the paper covers the scene. */
+    animation: intro-stage var(--intro-settle) var(--intro-enter) forwards;
   }
 
   .overture-stage::after {
@@ -81,7 +83,7 @@
     background: var(--paper);
     animation:
       var(--intro-sweep) var(--intro-dawn),
-      intro-unveil 330ms ease-in-out 1520ms forwards;
+      intro-unveil 420ms ease-in-out var(--intro-enter) forwards;
   }
 
   html.intro-playing .wordmark {
@@ -90,8 +92,8 @@
     /* Convert the responsive title size to a unitless scale at the link's font size. */
     --intro-zoom: tan(atan2(var(--intro-size), 1em));
     animation:
-      intro-dock 950ms cubic-bezier(0.61, 0, 0.21, 1) 1030ms backwards,
-      intro-align 1000ms cubic-bezier(0.58, 0, 0.21, 1) 1060ms backwards,
+      intro-dock 1480ms cubic-bezier(0.61, 0, 0.21, 1) calc(var(--intro-dawn) + 130ms) backwards,
+      intro-align 1620ms cubic-bezier(0.58, 0, 0.21, 1) calc(var(--intro-dawn) + 180ms) backwards,
       intro-ink var(--intro-ink) linear backwards;
   }
 
@@ -100,12 +102,12 @@
   }
 
   html.intro-playing .wordmark-name span {
-    animation: intro-letter 690ms var(--ease-expo) calc(35ms + var(--letter) * 43ms) backwards;
+    animation: intro-letter 900ms var(--ease-expo) calc(40ms + var(--letter) * 72ms) backwards;
   }
 
   html.intro-playing .wordmark .accent {
     transform-origin: 50% 66%;
-    animation: intro-period 260ms var(--ease-expo) calc(var(--intro-ink) - 260ms) backwards;
+    animation: intro-period 320ms var(--ease-expo) calc(var(--intro-ink) - 320ms) backwards;
   }
 
   .overture-horizon {
@@ -143,7 +145,7 @@
       transparent 85%
     );
     transform-origin: bottom;
-    animation: intro-dawn 950ms ease-out both;
+    animation: intro-dawn 1580ms ease-out both;
   }
 
   .overture-light::after {
@@ -180,7 +182,7 @@
     height: 100%;
     border-radius: 50%;
     background: linear-gradient(#fff4cb, #ffad60);
-    animation: intro-sun 720ms cubic-bezier(0.2, 0.75, 0.3, 1) 130ms both;
+    animation: intro-sun 1240ms cubic-bezier(0.2, 0.75, 0.3, 1) 170ms both;
   }
 
   .overture-birds {
@@ -189,7 +191,7 @@
     bottom: 0.55em;
     width: 0.48em;
     color: #ffdfba;
-    animation: intro-flight 1500ms ease-out 180ms both;
+    animation: intro-flight 2250ms ease-out 220ms both;
   }
 
   .overture-water {
@@ -200,13 +202,13 @@
     width: 1.1em;
     color: #ffd399;
     transform-origin: top;
-    animation: intro-reflection 700ms ease-out 160ms backwards;
+    animation: intro-reflection 1220ms ease-out 200ms backwards;
   }
 
   .overture-water path {
     transform-box: fill-box;
     transform-origin: center;
-    animation: intro-ripple 620ms ease-in-out alternate 3;
+    animation: intro-ripple 800ms ease-in-out alternate 3;
   }
 
   .overture-water path:nth-child(2) {
@@ -243,28 +245,36 @@
   }
 
   html.intro-playing .hero-line-inner {
-    animation: intro-rise 540ms var(--ease-expo) var(--intro-enter) backwards;
+    animation: intro-rise 820ms var(--ease-expo) var(--intro-enter) backwards;
   }
 
   html.intro-playing .hero-line-mask:nth-child(2) .hero-line-inner {
-    animation-delay: calc(var(--intro-enter) + 50ms);
+    animation-delay: calc(var(--intro-enter) + 85ms);
   }
 
   html.intro-playing .hero-line-mask:nth-child(3) .hero-line-inner {
-    animation-delay: calc(var(--intro-enter) + 100ms);
+    animation-delay: calc(var(--intro-enter) + 170ms);
   }
 
-  html.intro-playing :is(.hero-portrait, .hero-intro, .hero-description) {
-    animation: intro-appear 560ms var(--ease-expo) var(--intro-enter) backwards;
+  html.intro-playing :is(.hero-intro, .hero-description) {
+    animation: intro-appear 860ms var(--ease-expo) var(--intro-enter) backwards;
+  }
+
+  /* Leave the image transform to the scroll animation. */
+  html.intro-playing .hero-portrait {
+    animation:
+      intro-appear 860ms var(--ease-expo) var(--intro-enter) backwards,
+      intro-settle var(--intro-settle) cubic-bezier(0.22, 0.75, 0.28, 1) var(--intro-enter)
+        backwards;
   }
 
   html.intro-playing .hero-intro {
-    animation-delay: calc(var(--intro-enter) + 115ms);
+    animation-delay: calc(var(--intro-enter) + 200ms);
   }
 
   html.intro-playing :is(.desktop-nav > a, .nav-contact, .mobile-menu) {
-    animation: intro-appear 380ms var(--ease-expo) calc(1690ms + var(--link-index, 5) * 32ms)
-      backwards;
+    animation: intro-appear 610ms var(--ease-expo)
+      calc(var(--intro-enter) + 300ms + var(--link-index, 5) * 55ms) backwards;
   }
 
   @media (width < 768px) {
@@ -327,23 +337,15 @@
 }
 
 @keyframes intro-stage {
-  0%,
-  66% {
-    opacity: 1;
-  }
-  68%,
-  100% {
-    opacity: 0;
-  }
-  70% {
-    pointer-events: auto;
-  }
-  78%,
-  100% {
-    pointer-events: none;
-  }
-  100% {
+  from,
+  to {
     visibility: hidden;
+  }
+}
+
+@keyframes intro-settle {
+  from {
+    scale: 0.955;
   }
 }
 

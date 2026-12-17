@@ -26,11 +26,14 @@ try {
   });
   await page.goto(baseURL, { waitUntil: "networkidle" });
   await expect(page.locator(".overture-stage")).toBeHidden();
-  expect(await page.evaluate(() => window.introStarted)).toBe(true);
   await expect(page.locator("html")).toHaveClass(/intro-seen/);
+  expect(await page.evaluate(() => window.introStarted)).toBe(true);
+  const portraitImage = page.locator(".hero-portrait img");
+  const firstWidth = (await portraitImage.boundingBox()).width;
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.locator(".overture-stage")).toBeHidden();
   expect(await page.evaluate(() => window.introStarted)).toBe(false);
+  expect((await portraitImage.boundingBox()).width).toBeCloseTo(firstWidth, 0);
   await expect(page.locator("html")).toHaveClass(/intro-seen/);
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
   await page.mouse.wheel(0, 120);
@@ -95,7 +98,11 @@ try {
     const intro = document.getAnimations().filter((a) => a.animationName?.startsWith("intro-"));
     intro.forEach((a) => a.pause());
     await document.fonts.ready;
-    return [800, 1480, 2150, 800].map((time) => {
+    const dock = intro.find((a) => a.animationName === "intro-dock").effect.getTiming();
+    const align = intro.find((a) => a.animationName === "intro-align").effect.getTiming();
+    const start = dock.delay;
+    const midpoint = start + dock.duration / 2;
+    return [start, midpoint, align.delay + align.duration, start].map((time) => {
       intro.forEach((a) => {
         a.currentTime = time;
       });

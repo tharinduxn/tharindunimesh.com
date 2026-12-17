@@ -51,7 +51,8 @@ const introSessionGate = `(() => {
     try { sessionStorage.setItem(key, "true"); } catch {}
   }
 
-  const deadline = setTimeout(finish, 2600);
+  // Allow 350ms beyond the 4.25s sequence if animation events stall.
+  const deadline = setTimeout(finish, 4600);
   for (const event of ["keydown", "scroll", "click"]) {
     window.addEventListener(event, finish, options);
   }
