@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Arrow } from "./arrow";
 
 const links = [
@@ -143,19 +143,29 @@ export function Header({ home = false }: { home?: boolean }) {
           </span>{" "}
           <Arrow />
         </Link>
-        <details className="mobile-menu" ref={menu}>
-          <summary>
-            Menu
+        <details
+          className="mobile-menu"
+          ref={menu}
+          onBlur={(event) => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+              event.currentTarget.open = false;
+            }
+          }}
+        >
+          <summary aria-label="Menu">
             <span className="menu-icon" aria-hidden="true">
+              <span />
               <span />
               <span />
             </span>
           </summary>
           <nav aria-label="Mobile navigation">
-            {[...links, { id: "contact", label: "Let’s talk" }].map((link) => (
+            {[...links, { id: "contact", label: "Let’s talk" }].map((link, index) => (
               <Link
                 key={link.id}
                 href={`${home ? "" : "/"}#${link.id}`}
+                aria-current={home && active === link.id ? "location" : undefined}
+                style={{ "--link-index": index } as CSSProperties}
                 onClick={() => closeMenu(link.id)}
               >
                 <span className="slot-roll">
@@ -167,10 +177,6 @@ export function Header({ home = false }: { home?: boolean }) {
                 <Arrow />
               </Link>
             ))}
-            <div className="mobile-menu-footer">
-              <p className="eyebrow">Thoughtful products. Built right.</p>
-              <span className="eyebrow">Web &amp; mobile</span>
-            </div>
           </nav>
         </details>
       </div>

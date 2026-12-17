@@ -140,11 +140,21 @@ try {
   await mobile.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await mobile.emulateMedia({ reducedMotion: "no-preference" });
   await expect(words.first()).toBeAttached();
-  await mobile.locator(".mobile-menu summary").tap();
-  await mobile
-    .getByRole("navigation", { name: "Mobile navigation" })
-    .getByRole("link", { name: "Work" })
-    .tap();
+  const menuToggle = mobile.locator(".mobile-menu summary");
+  const mobileNav = mobile.getByRole("navigation", { name: "Mobile navigation" });
+  await menuToggle.tap();
+  await expect(mobileNav).toBeVisible();
+  const delays = await mobileNav
+    .getByRole("link")
+    .evaluateAll((links) => links.map((link) => parseFloat(getComputedStyle(link).animationDelay)));
+  expect(delays.length).toBeGreaterThan(1);
+  expect(delays.every((delay, i) => i === 0 || delay > delays[i - 1])).toBe(true);
+  await expect(menuToggle.locator(".menu-icon span").nth(1)).toHaveCSS("opacity", "0");
+  await mobile.touchscreen.tap(100, 720);
+  await expect(mobileNav).toBeHidden();
+  await expect(menuToggle.locator(".menu-icon span").nth(1)).toHaveCSS("opacity", "1");
+  await menuToggle.tap();
+  await mobileNav.getByRole("link", { name: "Work" }).tap();
   await expect(mobile.locator("#work h2")).toBeInViewport({ ratio: 1 });
   await expect(visual).toBeInViewport({ ratio: 1 });
   async function swipeLeft(target) {

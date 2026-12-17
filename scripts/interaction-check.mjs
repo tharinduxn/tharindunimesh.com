@@ -33,12 +33,20 @@ try {
   const menu = page.locator(".mobile-menu");
   const toggle = menu.locator("summary");
   await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(toggle).toHaveAccessibleName("Menu");
+  await expect(toggle).toHaveText("");
+  await expect(toggle).toHaveCSS("width", "48px");
+  await expect(toggle).toHaveCSS("height", "48px");
   await toggle.click();
   await expect(menu).toHaveAttribute("open", "");
+  await expect(menu.getByRole("link").first()).toHaveCSS("animation-name", "none");
   const mobileAxe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(mobileAxe.violations).toEqual([]);
+  await toggle.focus();
+  await page.keyboard.press("Tab");
+  await expect(menu.getByRole("link", { name: "About" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(menu).not.toHaveAttribute("open", "");
   await expect(toggle).toBeFocused();
