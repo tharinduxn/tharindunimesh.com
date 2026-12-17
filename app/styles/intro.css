@@ -16,9 +16,16 @@
 
 @media (prefers-reduced-motion: no-preference) {
   html.intro-playing {
-    --intro-lift: 940ms;
-    --intro-enter: calc(var(--intro-lift) + 345ms);
-    --intro-ease: cubic-bezier(0.63, 0, 0.24, 1);
+    --intro-size: min(14vw, 20svh, 186px);
+    --intro-horizon: 52dvh;
+    --intro-sun-offset: calc(1.83 * var(--intro-size));
+    --intro-sun-x: calc(50% + var(--intro-sun-offset));
+    --intro-sun-y: calc(var(--intro-horizon) - 0.19 * var(--intro-size));
+    --intro-dawn: 875ms;
+    --intro-sweep: intro-sweep 660ms cubic-bezier(0.56, 0, 0.27, 1) both;
+    --intro-ink: 1250ms;
+    --intro-enter: 1550ms;
+    --intro-duration: 2250ms;
   }
 
   html.intro-playing .creative-cursor {
@@ -35,43 +42,86 @@
     touch-action: manipulation;
     color: var(--paper);
     background: linear-gradient(#111310, #211c1a 38%, #59362a 52%, #211e19 52%, var(--sea) 74%);
-    animation: intro-curtain 1100ms var(--intro-ease) var(--intro-lift) both;
+    animation: intro-stage var(--intro-duration) linear both;
   }
 
-  /* The warm rim follows the curved edge of the lifting curtain. */
-  .overture-stage::before,
   .overture-stage::after {
     content: "";
     position: absolute;
-    top: calc(100% - 2px);
-    width: 100%;
-    height: min(9vw, 9dvh);
-    border-radius: 0 0 50% 50% / 0 0 100% 100%;
-    background: var(--sea);
+    inset: 0;
+    background: linear-gradient(120deg, #a74025, #ec8c52 70%, #ffce8b);
+    animation: var(--intro-sweep) calc(var(--intro-dawn) - 16ms);
   }
 
-  .overture-stage::before {
-    background: linear-gradient(100deg, #a64027, #ffb478 72%, #c25632);
-    top: 100%;
-    transform-origin: top;
-    animation: intro-rim 770ms var(--intro-ease) var(--intro-lift) both;
+  /* The home link itself travels. Its resting position stays in normal navbar layout. */
+  html.intro-playing .navigation {
+    z-index: 121;
+    overflow-x: clip;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: none;
+    animation: intro-bar 400ms ease-out var(--intro-enter) backwards;
+  }
+
+  html.intro-playing .nav-inner {
+    container-type: size;
+    isolation: isolate;
+  }
+
+  /* The expanding disc and the name share an isolated blending layer. */
+  html.intro-playing .nav-inner::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    width: 100vw;
+    height: 100dvh;
+    pointer-events: none;
+    background: var(--paper);
+    animation:
+      var(--intro-sweep) var(--intro-dawn),
+      intro-unveil 330ms ease-in-out 1520ms forwards;
+  }
+
+  html.intro-playing .wordmark {
+    --intro-x: calc(50cqw - 50% - var(--intro-size) * 0.14);
+    --intro-y: calc(var(--intro-horizon) - 50cqh - var(--intro-size) * 0.56);
+    /* Convert the responsive title size to a unitless scale at the link's font size. */
+    --intro-zoom: tan(atan2(var(--intro-size), 1em));
+    animation:
+      intro-dock 950ms cubic-bezier(0.61, 0, 0.21, 1) 1030ms backwards,
+      intro-align 1000ms cubic-bezier(0.58, 0, 0.21, 1) 1060ms backwards,
+      intro-ink var(--intro-ink) linear backwards;
+  }
+
+  html.intro-playing .wordmark-name {
+    clip-path: inset(0 -0.04em 24%);
+  }
+
+  html.intro-playing .wordmark-name span {
+    animation: intro-letter 690ms var(--ease-expo) calc(35ms + var(--letter) * 43ms) backwards;
+  }
+
+  html.intro-playing .wordmark .accent {
+    transform-origin: 50% 66%;
+    animation: intro-period 260ms var(--ease-expo) calc(var(--intro-ink) - 260ms) backwards;
   }
 
   .overture-horizon {
     position: absolute;
-    top: 52%;
-    left: 50%;
-    translate: -50% 0;
-    width: max-content;
+    top: var(--intro-horizon);
+    left: var(--intro-sun-x);
+    width: 0;
     height: 0;
-    font-size: min(13vw, 20svh, 190px);
+    font-size: var(--intro-size);
   }
 
   .overture-horizon::after {
     content: "";
     top: 0;
     position: absolute;
-    left: 50%;
+    left: calc(-1 * var(--intro-sun-offset));
     translate: -50% 0;
     width: 100vw;
     height: 1px;
@@ -80,7 +130,7 @@
 
   .overture-light {
     position: absolute;
-    right: 0.19em;
+    right: 0;
     bottom: 0;
     translate: 50% 0;
     width: max(78vw, 6em);
@@ -108,32 +158,17 @@
   .overture-coast {
     position: absolute;
     bottom: 0;
-    left: 50%;
+    left: calc(-1 * var(--intro-sun-offset));
     translate: -50% 0;
     width: 100vw;
     max-width: none;
     height: min(9vw, 14svh);
   }
 
-  .overture-name {
-    display: flex;
-    overflow: hidden;
-    transform: translateY(-100%);
-    height: 1em;
-    padding-right: 0.48em;
-    font-weight: 650;
-    line-height: 1;
-    letter-spacing: -0.065em;
-  }
-
-  .overture-name span {
-    animation: intro-rise 620ms var(--ease-expo) calc(40ms + var(--letter) * 35ms) backwards;
-  }
-
   .overture-sun {
     position: absolute;
-    right: 0;
     bottom: 0;
+    translate: -50% 0;
     width: 0.38em;
     aspect-ratio: 1;
     overflow: hidden;
@@ -144,13 +179,13 @@
     display: block;
     height: 100%;
     border-radius: 50%;
-    background: linear-gradient(#fff3cb, #ffaf62);
+    background: linear-gradient(#fff4cb, #ffad60);
     animation: intro-sun 720ms cubic-bezier(0.2, 0.75, 0.3, 1) 130ms both;
   }
 
   .overture-birds {
     position: absolute;
-    right: -0.13em;
+    right: -0.32em;
     bottom: 0.55em;
     width: 0.48em;
     color: #ffdfba;
@@ -159,7 +194,7 @@
 
   .overture-water {
     position: absolute;
-    right: 0.19em;
+    right: 0;
     top: 1px;
     translate: 50% 0;
     width: 1.1em;
@@ -204,7 +239,7 @@
     height: 100%;
     transform-origin: left;
     background: #ffcf9d;
-    animation: intro-progress var(--intro-lift) ease-in-out both;
+    animation: intro-progress var(--intro-dawn) ease-in-out both;
   }
 
   html.intro-playing .hero-line-inner {
@@ -219,21 +254,22 @@
     animation-delay: calc(var(--intro-enter) + 100ms);
   }
 
-  html.intro-playing :is(.hero-portrait, .hero-intro, .hero-description, .nav-inner) {
+  html.intro-playing :is(.hero-portrait, .hero-intro, .hero-description) {
     animation: intro-appear 560ms var(--ease-expo) var(--intro-enter) backwards;
   }
 
-  html.intro-playing :is(.hero-intro, .nav-inner) {
+  html.intro-playing .hero-intro {
     animation-delay: calc(var(--intro-enter) + 115ms);
+  }
+
+  html.intro-playing :is(.desktop-nav > a, .nav-contact, .mobile-menu) {
+    animation: intro-appear 380ms var(--ease-expo) calc(1690ms + var(--link-index, 5) * 32ms)
+      backwards;
   }
 
   @media (width < 768px) {
     html.intro-playing {
-      --intro-lift: 850ms;
-    }
-
-    .overture-horizon {
-      font-size: min(18vw, 20svh);
+      --intro-size: min(18vw, 20svh);
     }
 
     .overture-coast {
@@ -260,7 +296,7 @@
     transform: translateY(105%);
   }
   to {
-    transform: translateY(7%);
+    transform: translateY(6%);
   }
 }
 
@@ -290,20 +326,91 @@
   }
 }
 
-@keyframes intro-rim {
-  50% {
-    transform: scaleY(1.65);
+@keyframes intro-stage {
+  0%,
+  66% {
+    opacity: 1;
   }
-}
-
-/* The curtain clears the viewport before the last headline line settles. */
-@keyframes intro-curtain {
-  70%,
+  68%,
   100% {
-    transform: translateY(-120%);
+    opacity: 0;
+  }
+  70% {
+    pointer-events: auto;
+  }
+  78%,
+  100% {
+    pointer-events: none;
   }
   100% {
     visibility: hidden;
+  }
+}
+
+@keyframes intro-bar {
+  from {
+    background-color: transparent;
+    border-color: transparent;
+    pointer-events: none;
+  }
+}
+
+@keyframes intro-letter {
+  from {
+    transform: translateY(65%) rotate(8deg);
+  }
+}
+
+@keyframes intro-sweep {
+  from {
+    clip-path: circle(0 at var(--intro-sun-x) var(--intro-sun-y));
+  }
+  to {
+    clip-path: circle(110vmax at var(--intro-sun-x) var(--intro-sun-y));
+  }
+}
+
+@keyframes intro-unveil {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes intro-dock {
+  from {
+    transform: translateY(var(--intro-y)) scale(var(--intro-zoom));
+  }
+}
+
+@keyframes intro-align {
+  from {
+    translate: var(--intro-x) 0;
+  }
+}
+
+/* While the paper passes underneath, difference blending inverts the lettering.
+   End on the complements of --ink and --accent so removing the blend is seamless. */
+@keyframes intro-ink {
+  0%,
+  70% {
+    mix-blend-mode: difference;
+    color: var(--paper);
+  }
+  100% {
+    mix-blend-mode: difference;
+    color: #d8d5d2;
+  }
+}
+
+@keyframes intro-period {
+  from {
+    color: #58b6c6;
+    opacity: 0;
+    transform: translate(0.16em, 0.04em) scale(1.65);
+  }
+  to {
+    color: #58b6c6;
   }
 }
 

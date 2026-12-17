@@ -88,12 +88,26 @@ try {
   const errors = [];
   mobile.on("pageerror", (error) => errors.push(error.message));
   await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
-  // Hold the curtain over the work link while the page hydrates. A tap should
-  // dismiss the intro without following the link behind it.
+  // Sample the same home link throughout the transition, then rewind for the skip test.
   const stage = mobile.locator(".overture-stage");
-  await stage.evaluate((element) =>
-    element.getAnimations().forEach((animation) => animation.pause()),
-  );
+  const mark = mobile.locator(".navigation .wordmark");
+  const [start, moving, landed] = await mark.evaluate(async (link) => {
+    const intro = document.getAnimations().filter((a) => a.animationName?.startsWith("intro-"));
+    intro.forEach((a) => a.pause());
+    await document.fonts.ready;
+    return [800, 1480, 2150, 800].map((time) => {
+      intro.forEach((a) => {
+        a.currentTime = time;
+      });
+      const { x, y, width, height } = link.getBoundingClientRect();
+      return { centerX: x + width / 2, centerY: y + height / 2, width };
+    });
+  });
+  expect(start.centerY).toBeGreaterThan(350);
+  for (const key of ["centerX", "centerY", "width"]) {
+    expect(start[key]).toBeGreaterThan(moving[key]);
+    expect(moving[key]).toBeGreaterThan(landed[key]);
+  }
   await mobile.waitForLoadState("networkidle");
   await expect(stage).toBeVisible();
   const workLink = await mobile.locator('.hero-actions a[href="#work"]').boundingBox();
@@ -101,6 +115,10 @@ try {
   await expect(stage).toBeHidden({ timeout: 800 });
   expect(new URL(mobile.url()).hash).toBe("");
   await expect(mobile.locator("html")).toHaveClass(/intro-seen/);
+  const resting = await mark.boundingBox();
+  expect(landed.centerX).toBeCloseTo(resting.x + resting.width / 2, 0);
+  expect(landed.centerY).toBeCloseTo(resting.y + resting.height / 2, 0);
+  expect(landed.width).toBeCloseTo(resting.width, 0);
   const client = await touch.newCDPSession(mobile);
   const place = async (selector, ratio) =>
     mobile
@@ -227,7 +245,7 @@ try {
   await expect(plain.locator(".case-chapter").last()).toBeVisible();
   await noJS.close();
   console.log(
-    "PASS: Intro playback, session and tap dismissal, section reveals and route entrances, GSAP imagery, Lenis wheel scrolling, live reduced-motion cleanup, touch gestures, rotation, history navigation, and no-JS content/menu/case study.",
+    "PASS: Intro playback, wordmark landing, session and tap dismissal, section reveals and route entrances, GSAP imagery, Lenis wheel scrolling, live reduced-motion cleanup, touch gestures, rotation, history navigation, and no-JS content/menu/case study.",
   );
 } finally {
   await browser.close();

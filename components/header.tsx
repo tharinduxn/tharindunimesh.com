@@ -115,13 +115,21 @@ export function Header({ home = false }: { home?: boolean }) {
       <div className="nav-inner container">
         <div className="nav-brand">
           <Link className="wordmark" href="/" aria-label="Tharindu Nimesh home">
-            tharindu<span className="accent">.</span>
+            <span className="wordmark-name">
+              {Array.from("tharindu", (letter, index) => (
+                <span key={letter} style={{ "--letter": index } as CSSProperties}>
+                  {letter}
+                </span>
+              ))}
+            </span>
+            <span className="accent">.</span>
           </Link>
         </div>
         <nav className="desktop-nav" aria-label="Main navigation">
-          {links.map((link) => (
+          {links.map((link, index) => (
             <Link
               key={link.id}
+              style={{ "--link-index": index } as CSSProperties}
               href={`${home ? "" : "/"}#${link.id}`}
               aria-current={home && active === link.id ? "location" : undefined}
               onClick={() => closeMenu(link.id)}

@@ -31,7 +31,7 @@ The visual language pairs warm ivory surfaces with charcoal type and terracotta 
 
 ![Desktop preview of Tharindu Nimesh’s portfolio, showing the editorial hero and portrait](docs/images/portfolio-preview.png)
 
-- **A personal entrance.** My name rises above the horizon, with the sun as its final dot. The scene lifts to reveal the homepage.
+- **A personal entrance.** My name rises above the horizon. As sunlight spreads across the page, the same lettering glides into the top-left corner and becomes the home link.
 - **One introduction per tab session.** Tap, scroll, or press a key to skip the intro. Refreshes, links to specific sections, and reduced-motion visits go straight to the page.
 - **Stories behind the projects.** Dedicated case studies cover the problem, goal, process, solution, and outcome for Everlife Weddings, Go Surf Sri Lanka, and Internly.
 - **A complete personal story.** About, expertise, approach, and journey sections connect the projects to the person building them.

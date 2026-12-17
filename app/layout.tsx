@@ -27,12 +27,42 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const introSessionGate = `if (location.pathname === "/" && !location.hash &&
-  !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  let seen = false;
-  try { seen = sessionStorage.getItem("tharinduxn-intro-seen") === "true"; } catch {}
-  document.documentElement.classList.add(seen ? "intro-seen" : "intro-playing");
-}`;
+// The animation and its skip controls must work before React hydrates.
+const introSessionGate = `(() => {
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  if (location.pathname !== "/" || location.hash || motion.matches || scrollY > 0) return;
+  const root = document.documentElement;
+  const key = "tharinduxn-intro-seen";
+  try {
+    if (sessionStorage.getItem(key) === "true") {
+      root.classList.add("intro-seen");
+      return;
+    }
+  } catch {}
+
+  root.classList.add("intro-playing");
+  const width = innerWidth;
+  const controller = new AbortController();
+  const options = { signal: controller.signal, passive: true };
+  function finish() {
+    controller.abort();
+    clearTimeout(deadline);
+    root.classList.replace("intro-playing", "intro-seen");
+    try { sessionStorage.setItem(key, "true"); } catch {}
+  }
+
+  const deadline = setTimeout(finish, 2600);
+  for (const event of ["keydown", "scroll", "click"]) {
+    window.addEventListener(event, finish, options);
+  }
+  motion.addEventListener("change", finish, options);
+  window.addEventListener("resize", () => {
+    if (innerWidth !== width) finish();
+  }, options);
+  document.addEventListener("animationend", event => {
+    if (event.animationName === "intro-stage") finish();
+  }, options);
+})();`;
 
 export const metadata: Metadata = {
   title: {
@@ -65,7 +95,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body>
-        <script dangerouslySetInnerHTML={{ __html: introSessionGate }} />
+        <script id="intro-session" dangerouslySetInnerHTML={{ __html: introSessionGate }} />
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
