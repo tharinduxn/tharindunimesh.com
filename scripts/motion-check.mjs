@@ -10,6 +10,11 @@ try {
   const page = await context.newPage();
   // Record real Web Animations calls so short transitions cannot finish between assertions.
   await page.addInitScript(() => {
+    window.introStarted = false;
+    document.addEventListener("animationstart", (event) => {
+      if (event.target.matches(".overture-stage") && !event.pseudoElement)
+        window.introStarted = true;
+    });
     window.pageEntrances = [];
     window.reveals = [];
     const animate = Element.prototype.animate;
@@ -21,6 +26,12 @@ try {
   });
   await page.goto(baseURL, { waitUntil: "networkidle" });
   await expect(page.locator(".overture-stage")).toBeHidden();
+  expect(await page.evaluate(() => window.introStarted)).toBe(true);
+  await expect(page.locator("html")).toHaveClass(/intro-seen/);
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.locator(".overture-stage")).toBeHidden();
+  expect(await page.evaluate(() => window.introStarted)).toBe(false);
+  await expect(page.locator("html")).toHaveClass(/intro-seen/);
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
   await page.mouse.wheel(0, 120);
   await expect(page.locator("html")).toHaveClass(/lenis/);
@@ -76,8 +87,20 @@ try {
   const mobile = await touch.newPage();
   const errors = [];
   mobile.on("pageerror", (error) => errors.push(error.message));
-  await mobile.goto(baseURL, { waitUntil: "networkidle" });
-  await expect(mobile.locator(".overture-stage")).toBeHidden();
+  await mobile.goto(baseURL, { waitUntil: "domcontentloaded" });
+  // Hold the curtain over the work link while the page hydrates. A tap should
+  // dismiss the intro without following the link behind it.
+  const stage = mobile.locator(".overture-stage");
+  await stage.evaluate((element) =>
+    element.getAnimations().forEach((animation) => animation.pause()),
+  );
+  await mobile.waitForLoadState("networkidle");
+  await expect(stage).toBeVisible();
+  const workLink = await mobile.locator('.hero-actions a[href="#work"]').boundingBox();
+  await mobile.touchscreen.tap(workLink.x + workLink.width / 2, workLink.y + workLink.height / 2);
+  await expect(stage).toBeHidden({ timeout: 800 });
+  expect(new URL(mobile.url()).hash).toBe("");
+  await expect(mobile.locator("html")).toHaveClass(/intro-seen/);
   const client = await touch.newCDPSession(mobile);
   const place = async (selector, ratio) =>
     mobile
@@ -204,7 +227,7 @@ try {
   await expect(plain.locator(".case-chapter").last()).toBeVisible();
   await noJS.close();
   console.log(
-    "PASS: Section reveals and route entrances, GSAP imagery, Lenis wheel scrolling, live reduced-motion cleanup, touch gestures, rotation, history navigation, and no-JS content/menu/case study.",
+    "PASS: Intro playback, session and tap dismissal, section reveals and route entrances, GSAP imagery, Lenis wheel scrolling, live reduced-motion cleanup, touch gestures, rotation, history navigation, and no-JS content/menu/case study.",
   );
 } finally {
   await browser.close();

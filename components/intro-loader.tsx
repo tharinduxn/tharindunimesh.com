@@ -1,387 +1,69 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import "@/app/styles/intro.css";
-
-const SIGNATURE_CHARS = ["t", "h", "a", "r", "i", "n", "d", "u"];
-const INTRO_SEEN_KEY = "tharinduxn-intro-seen";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 export function IntroLoader() {
   const stageRef = useRef<HTMLDivElement>(null);
-  const flipCardRef = useRef<HTMLDivElement>(null);
-  const flipImgRef = useRef<HTMLImageElement>(null);
-  const signatureRef = useRef<HTMLDivElement>(null);
-  const accentCharRef = useRef<HTMLSpanElement>(null);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
     const stage = stageRef.current;
-    const flipCard = flipCardRef.current;
-    const signature = signatureRef.current;
-    if (!stage || !flipCard || !signature) return;
+    const root = document.documentElement;
+    if (!stage || !root.classList.contains("intro-playing")) return;
 
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionPreference.matches || window.location.hash || window.scrollY > 0) {
-      document.documentElement.classList.remove("intro-playing");
-      stage.hidden = true;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const initialWidth = window.innerWidth;
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    function finish() {
+      if (signal.aborted) return;
+      controller.abort();
+      window.clearTimeout(deadline);
+      root.classList.replace("intro-playing", "intro-seen");
+      try {
+        sessionStorage.setItem("tharinduxn-intro-seen", "true");
+      } catch {
+        // Some browsers disable session storage in private windows.
+      }
+      setDone(true);
+    }
+
+    // CSS starts on first paint. Hydration can finish after the curtain has left.
+    const deadline = window.setTimeout(finish, 2300);
+    if (
+      location.hash ||
+      window.scrollY > 0 ||
+      motion.matches ||
+      getComputedStyle(stage).visibility === "hidden"
+    ) {
+      finish();
       return;
     }
 
-    try {
-      if (window.sessionStorage.getItem(INTRO_SEEN_KEY) === "true") {
-        stage.hidden = true;
-        return;
-      }
-    } catch {
-      // Storage may be disabled; keep the intro available in that case.
-    }
-
-    const heroLines = gsap.utils.toArray<HTMLElement>(".hero-line-inner");
-    const heroIntro = document.querySelector<HTMLElement>(".hero-intro");
-    const heroDesc = document.querySelector<HTMLElement>(".hero-description p");
-    const heroActions = document.querySelectorAll<HTMLElement>(".hero-actions > *");
-    const portraitWrap = document.querySelector<HTMLElement>(".portrait-image-wrap");
-    const portraitCaption = document.querySelector<HTMLElement>(".hero-portrait figcaption");
-    const logoEl = document.querySelector<HTMLElement>(".navigation .wordmark");
-    const navItems = document.querySelectorAll<HTMLElement>(
-      ".navigation .desktop-nav, .navigation .nav-contact, .navigation .mobile-menu",
+    stage.addEventListener(
+      "animationend",
+      (event) => {
+        if (event.target === stage && !event.pseudoElement) finish();
+      },
+      { signal },
     );
-    const atmosphere = stage.querySelector<HTMLElement>(".overture-atmosphere");
-    const orbits = stage.querySelector<HTMLElement>(".overture-orbits");
-    const trails = stage.querySelectorAll<SVGElement>(".overture-orbit-trail");
-    const glow = stage.querySelector<HTMLElement>(".overture-eclipse");
-    const notes = stage.querySelectorAll<HTMLElement>(".overture-note");
-    const progress = stage.querySelector<HTMLElement>(".overture-progress-fill");
-    const chars = stage.querySelectorAll<HTMLElement>(".overture-char");
-
-    const isMobile = window.matchMedia("(width < 768px)").matches;
-    const initialWidth = window.innerWidth;
-    let intro: gsap.core.Timeline;
-
-    const ctx = gsap.context(() => {
-      gsap.set(stage, { visibility: "visible" });
-      // 1. Measure live destination coordinates for BOTH Dual-FLIP elements
-      const targetPortraitRect = portraitWrap?.getBoundingClientRect();
-      const targetLogoRect = logoEl?.getBoundingClientRect();
-
-      // 2. Lock centered starting coordinates for the FLIP Portrait Card
-      const startW = isMobile ? 176 : Math.min(320, Math.max(245, window.innerWidth * 0.22));
-      const startH = isMobile ? 176 : startW / 0.91;
-      const startLeft = (window.innerWidth - startW) / 2;
-      const startTop = (window.innerHeight - startH) / 2;
-
-      gsap.set(flipCard, {
-        left: startLeft,
-        top: startTop,
-        width: startW,
-        height: startH,
-        xPercent: 0,
-        yPercent: 0,
-        x: 0,
-        y: 0,
-      });
-
-      if (flipImgRef.current) {
-        gsap.set(flipImgRef.current, { scale: 1.18, filter: "contrast(1.1)" });
-      }
-
-      // 3. Lock centered starting coordinates for the FLIP Signature Wordmark ("tharindu.")
-      const baseLogoW = signature.offsetWidth || targetLogoRect?.width || 118;
-      const baseLogoH = signature.offsetHeight || targetLogoRect?.height || 44;
-      const startLogoScale = isMobile ? 1.95 : 3.1;
-      const sigStartLeft = (window.innerWidth - baseLogoW * startLogoScale) / 2;
-      const sigStartTop = (window.innerHeight - baseLogoH * startLogoScale) / 2;
-
-      gsap.set(signature, {
-        left: sigStartLeft,
-        top: sigStartTop,
-        xPercent: 0,
-        yPercent: 0,
-        x: 0,
-        y: 0,
-        scale: startLogoScale,
-      });
-
-      // 4. Prepare Hero & Navbar elements underneath the stage
-      if (portraitWrap) gsap.set(portraitWrap, { opacity: 0 });
-      if (logoEl) gsap.set(logoEl, { opacity: 0 });
-      if (navItems.length) gsap.set(navItems, { y: -18, opacity: 0 });
-      if (heroIntro) gsap.set(heroIntro, { y: 18, opacity: 0 });
-      if (heroLines.length) {
-        gsap.set(heroLines, {
-          yPercent: 115,
-          rotateZ: 1.8,
-          transformOrigin: "left bottom",
-        });
-      }
-      if (heroDesc) gsap.set(heroDesc, { y: 20, opacity: 0 });
-      if (heroActions.length) gsap.set(heroActions, { y: 16, opacity: 0 });
-      if (portraitCaption) gsap.set(portraitCaption, { y: 14, opacity: 0 });
-
-      const tl = gsap.timeline({
-        defaults: { ease: "expo.out" },
-        onComplete: () => {
-          try {
-            window.sessionStorage.setItem(INTRO_SEEN_KEY, "true");
-          } catch {
-            // The intro remains usable when browser storage is unavailable.
-          }
-          document.documentElement.classList.remove("intro-playing");
-          document.documentElement.classList.add("intro-seen");
-          setDone(true);
-        },
-      });
-      intro = tl;
-      if (isMobile) tl.timeScale(1.45);
-
-      // Light gathers around the portrait as the signature rises.
-      tl.fromTo(
-        chars,
-        { yPercent: 110, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.62,
-          stagger: 0.024,
-          ease: "expo.out",
-        },
-        0,
-      )
-        .fromTo(
-          glow,
-          { scale: 0.72, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.85, ease: "power2.out" },
-          0,
-        )
-        .fromTo(
-          orbits,
-          { scale: 0.88, rotation: -12, opacity: 0 },
-          { scale: 1, rotation: 0, opacity: 1, duration: 0.75 },
-          0,
-        )
-        .fromTo(
-          trails,
-          { strokeDashoffset: 1 },
-          {
-            strokeDashoffset: 0,
-            duration: 1.35,
-            stagger: 0.08,
-            ease: "power2.inOut",
-          },
-          0.03,
-        )
-        .fromTo(
-          notes,
-          { y: 10, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.45, stagger: 0.06 },
-          0.12,
-        )
-        // Complete the opening cue as the portrait handoff begins, using the same timeline.
-        .fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "none" }, 0.12)
-        // A circular aperture opens behind the original portrait/name handoff.
-        .to(notes, { y: -8, opacity: 0, duration: 0.28 }, 0.72)
-        .to(
-          orbits,
-          { scale: 1.22, rotation: 16, opacity: 0, duration: 0.65, ease: "power2.in" },
-          0.65,
-        )
-        .to(
-          atmosphere,
-          {
-            "--reveal-radius": `${Math.hypot(window.innerWidth, window.innerHeight) / 2 + 2}px`,
-            duration: 1.05,
-            ease: "expo.inOut",
-          },
-          0.72,
-        );
-
-      // Dual-FLIP 1: Giant center "tharindu." flies & scales directly into Navbar .wordmark
-      if (targetLogoRect && targetLogoRect.width > 0) {
-        tl.to(
-          signature,
-          {
-            x: targetLogoRect.left - sigStartLeft,
-            y: targetLogoRect.top - sigStartTop,
-            scale: 1,
-            duration: 0.9,
-            ease: "expo.inOut",
-          },
-          0.7,
-        ).to(
-          signature,
-          {
-            color: "#1c1d1a",
-            textShadow: "0 0px 0px rgba(0, 0, 0, 0)",
-            duration: 0.48,
-            ease: "power2.out",
-          },
-          0.98,
-        );
-        if (accentCharRef.current) {
-          tl.to(
-            accentCharRef.current,
-            {
-              color: "#9e3e28",
-              duration: 0.48,
-              ease: "power2.out",
-            },
-            0.98,
-          );
-        }
-      } else {
-        tl.to(signature, { y: -60, opacity: 0, duration: 0.5 }, 0.7);
-      }
-
-      // Dual-FLIP 2: Center Portrait Card flies & resizes directly into Hero .portrait-image-wrap
-      if (targetPortraitRect && targetPortraitRect.width > 0) {
-        tl.to(
-          flipCard,
-          {
-            x: targetPortraitRect.left - startLeft,
-            y: targetPortraitRect.top - startTop,
-            ...(isMobile
-              ? { scale: targetPortraitRect.width / startW }
-              : { width: targetPortraitRect.width, height: targetPortraitRect.height }),
-            borderRadius: "6px",
-            borderColor: "rgba(246, 244, 238, 0)",
-            boxShadow: "0 0px 0px rgba(0, 0, 0, 0)",
-            duration: 1.0,
-            ease: "expo.inOut",
-          },
-          0.74,
-        );
-      } else {
-        tl.to(flipCard, { scale: 1.08, opacity: 0, duration: 0.65, ease: "expo.inOut" }, 0.74);
-      }
-
-      if (flipImgRef.current) {
-        tl.to(
-          flipImgRef.current,
-          {
-            scale: 1,
-            filter: "contrast(1)",
-            duration: 1.02,
-            ease: "expo.inOut",
-          },
-          0.74,
-        );
-      }
-
-      // Phase 3 (1.14s - 1.92s): Hero typography & Navbar links cascade into place
-      if (heroLines.length) {
-        tl.to(
-          heroLines,
-          {
-            yPercent: 0,
-            rotateZ: 0,
-            duration: 0.92,
-            stagger: 0.07,
-            ease: "expo.out",
-            clearProps: "transform",
-          },
-          1.14,
-        );
-      }
-      if (navItems.length) {
-        tl.to(
-          navItems,
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.72,
-            stagger: 0.05,
-            clearProps: "transform,opacity",
-          },
-          1.12,
-        );
-      }
-      if (heroIntro) {
-        tl.to(
-          heroIntro,
-          { y: 0, opacity: 1, duration: 0.74, clearProps: "transform,opacity" },
-          1.14,
-        );
-      }
-      if (heroDesc) {
-        tl.to(heroDesc, { y: 0, opacity: 1, duration: 0.74, clearProps: "transform,opacity" }, 1.2);
-      }
-      if (heroActions.length) {
-        tl.to(
-          heroActions,
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.7,
-            stagger: 0.06,
-            clearProps: "transform,opacity",
-          },
-          1.26,
-        );
-      }
-      if (portraitCaption) {
-        tl.to(
-          portraitCaption,
-          { y: 0, opacity: 1, duration: 0.7, clearProps: "transform,opacity" },
-          1.3,
-        );
-      }
-
-      // Phase 4 (1.76s - 1.92s): Seamless zero-seam handoff to live DOM elements
-      if (portraitWrap) {
-        tl.to(
-          portraitWrap,
-          {
-            opacity: 1,
-            duration: 0.12,
-            ease: "none",
-            clearProps: "opacity",
-          },
-          1.76,
-        );
-      }
-      if (logoEl) {
-        tl.to(
-          logoEl,
-          {
-            opacity: 1,
-            duration: 0.12,
-            ease: "none",
-            clearProps: "opacity",
-          },
-          1.76,
-        );
-      }
-      tl.to(
-        [flipCard, signature],
-        {
-          opacity: 0,
-          duration: 0.16,
-          ease: "power1.out",
-        },
-        1.8,
-      );
-    }, stage);
-
-    // A scroll or rotation invalidates the measured landing positions.
-    const finish = () => {
-      if (intro.progress() < 1) intro.progress(1);
-    };
-    const onResize = () => {
-      if (window.innerWidth !== initialWidth) finish();
-    };
-    // GSAP compensates for dropped frames. Bound the actual wait on slow devices.
-    const deadline = window.setTimeout(finish, isMobile ? 2100 : 3000);
-    motionPreference.addEventListener("change", finish);
-    window.addEventListener("resize", onResize);
-    window.addEventListener("scroll", finish, { passive: true, once: true });
+    motion.addEventListener("change", finish, { signal });
+    window.addEventListener("scroll", finish, { signal, passive: true });
+    // Let the tap finish on the curtain so it cannot click a link underneath.
+    stage.addEventListener("click", finish, { signal });
+    window.addEventListener("keydown", finish, { signal });
+    window.addEventListener(
+      "resize",
+      () => {
+        if (window.innerWidth !== initialWidth) finish();
+      },
+      { signal },
+    );
 
     return () => {
+      controller.abort();
       window.clearTimeout(deadline);
-      motionPreference.removeEventListener("change", finish);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("scroll", finish);
-      ctx.revert();
     };
   }, []);
 
@@ -389,58 +71,43 @@ export function IntroLoader() {
 
   return (
     <div className="overture-stage" ref={stageRef} aria-hidden="true">
-      <div className="overture-atmosphere">
-        <div className="overture-eclipse" />
-      </div>
-      <div className="overture-orbits">
-        <svg viewBox="0 0 1000 700" fill="none" focusable="false">
-          {[-24, 24, -58].map((angle, index) => (
-            <g key={angle} transform={`rotate(${angle} 500 350)`}>
-              <ellipse className="overture-orbit-track" cx="500" cy="350" rx="440" ry="176" />
-              <ellipse
-                className={`overture-orbit-trail overture-orbit-trail-${index}`}
-                cx="500"
-                cy="350"
-                rx="440"
-                ry="176"
-                pathLength="1"
-              />
-            </g>
+      <div className="overture-horizon">
+        <div className="overture-light" />
+        <svg className="overture-coast" viewBox="0 0 1600 120" preserveAspectRatio="none">
+          <path
+            fill="#714433"
+            d="M0 24 68 43 138 47 176 66 251 69 351 98 420 101 497 117H0ZM1600 42 1555 51 1501 78 1432 83 1362 108 1298 117H1600Z"
+          />
+          <path
+            fill="#402b25"
+            d="M0 10 76 52 127 58 158 77 225 84 278 103 369 118H0ZM1600 52 1552 70 1504 91 1438 96 1378 118H1600Z"
+          />
+          <path
+            fill="#1a1916"
+            d="M0 53 49 72 96 76 135 93 169 94 225 112 283 120H0ZM1600 79 1554 95 1501 104 1465 116 1413 120H1600Z"
+          />
+        </svg>
+        <div className="overture-name">
+          {Array.from("tharindu", (char, index) => (
+            <span key={char} style={{ "--letter": index } as CSSProperties}>
+              {char}
+            </span>
           ))}
+        </div>
+        <div className="overture-sun" />
+        <svg className="overture-birds" viewBox="0 0 120 64" fill="currentColor">
+          <path d="M1 13Q13 11 21 18Q27 8 42 6Q28 12 22 23Q14 15 1 13Z" />
+          <path d="M52 39Q63 35 70 40Q77 31 88 32Q77 35 71 44Q64 38 52 39Z" />
+          <path d="M91 16Q98 12 104 16Q109 9 119 10Q109 13 105 19Q99 15 91 16Z" />
+        </svg>
+        <svg className="overture-water" viewBox="0 0 320 180" fill="currentColor">
+          <path d="M105 2H216L205 4 223 6 139 7 148 5 99 4ZM74 10 206 9 168 12ZM126 14 254 13 173 16 104 16ZM116 19 186 19 204 21 90 22Z" />
+          <path d="M58 27 143 24 234 26 143 28ZM127 32 205 30 190 34 238 35 95 36ZM80 40 165 39 187 42 127 43ZM154 48 275 46 208 49Z" />
+          <path d="M28 56 159 53 226 55 118 58ZM111 62 205 61 194 65 246 66 156 67ZM39 76 201 73 116 78ZM157 83 283 81 209 86Z" />
+          <path d="M80 95 211 91 173 97ZM113 110 246 105 155 112ZM20 127 128 124 179 128ZM156 140 296 136 202 143ZM67 164 214 160 139 166Z" />
         </svg>
       </div>
-      <div className="overture-note overture-note-bottom">
-        <span className="overture-progress">
-          <span className="overture-progress-fill" />
-        </span>
-        <span>Welcome to my world</span>
-      </div>
-
-      {/* Center Portrait Card that physically FLIP-morphs into the Hero section's portrait slot */}
-      <div className="overture-flip-card" ref={flipCardRef}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          ref={flipImgRef}
-          src="/images/tharindu-portrait.webp"
-          alt=""
-          decoding="sync"
-          fetchPriority="high"
-        />
-        <span className="portrait-index eyebrow">The person behind the pixels</span>
-        <span className="portrait-cross">+</span>
-      </div>
-
-      {/* Dual-FLIP Signature Wordmark — physically flies from center to top-left Navbar .wordmark */}
-      <div className="overture-signature" ref={signatureRef}>
-        {SIGNATURE_CHARS.map((ch, idx) => (
-          <span className="overture-char" key={idx}>
-            {ch}
-          </span>
-        ))}
-        <span className="overture-char overture-char-accent" ref={accentCharRef}>
-          .
-        </span>
-      </div>
+      <div className="overture-progress" />
     </div>
   );
 }

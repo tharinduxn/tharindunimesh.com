@@ -27,12 +27,12 @@
 
 This portfolio brings together my web and mobile projects, the decisions behind them, and my path as a developer and product builder.
 
-The visual language pairs warm ivory surfaces with charcoal type and terracotta accents. Large editorial headings give the work room to breathe; a darker, cinematic introduction brings a different energy to the first visit.
+The visual language pairs warm ivory surfaces with charcoal type and terracotta accents. Large editorial headings give the work room to breathe. The coastal illustration in the footer echoes the sunrise that opens the site.
 
 ![Desktop preview of Tharindu Nimeshâ€™s portfolio, showing the editorial hero and portrait](docs/images/portfolio-preview.png)
 
-- **A personal entrance.** An eclipse glow and orbital light trails frame my portrait and name, then move them into the hero and navigation.
-- **One introduction per tab session.** The intro appears before the page on a first visit and skips subsequent refreshes in that tab.
+- **A personal entrance.** My name rises above the horizon, with the sun as its final dot. The scene lifts to reveal the homepage.
+- **One introduction per tab session.** Tap, scroll, or press a key to skip the intro. Refreshes, links to specific sections, and reduced-motion visits go straight to the page.
 - **Stories behind the projects.** Dedicated case studies cover the problem, goal, process, solution, and outcome for Everlife Weddings, Go Surf Sri Lanka, and Internly.
 - **A complete personal story.** About, expertise, approach, and journey sections connect the projects to the person building them.
 - **Motion with room to breathe.** Section reveals, image movement, and desktop scrolling are paired with reduced-motion support and native touch scrolling.
@@ -42,13 +42,13 @@ Core content and navigation remain available with JavaScript disabled. Internlyâ
 
 ## Under the surface
 
-| Layer         | Built with                                                                    |
-| ------------- | ----------------------------------------------------------------------------- |
-| Application   | Next.js App Router, React, TypeScript                                         |
-| Visual system | Tailwind CSS, section stylesheets, Geist Sans and Geist Mono                  |
-| Animation     | GSAP for the intro and imagery; Framer Motion for reveals and route entrances |
-| Scrolling     | Lenis on supported desktop interactions, native scrolling on touch devices    |
-| Checks        | ESLint, Prettier, TypeScript, Playwright, axe, Lighthouse                     |
+| Layer         | Built with                                                                             |
+| ------------- | -------------------------------------------------------------------------------------- |
+| Application   | Next.js App Router, React, TypeScript                                                  |
+| Visual system | Tailwind CSS, section stylesheets, Geist Sans and Geist Mono                           |
+| Animation     | CSS for the intro, GSAP for imagery, Web Animations API for reveals and page entrances |
+| Scrolling     | Lenis on supported desktop interactions, native scrolling on touch devices             |
+| Checks        | ESLint, Prettier, TypeScript, Playwright, axe, Lighthouse                              |
 
 The portfolio runs without a database. The contact form needs a server-side Resend key for email delivery.
 
