@@ -127,8 +127,9 @@
     position: absolute;
     inset: 100% 0 auto;
     height: calc(100dvh - 72px);
-    background: rgb(30 31 28 / 16%);
-    backdrop-filter: blur(3px);
+    background:
+      radial-gradient(ellipse 105% 58% at 90% 115%, rgb(229 155 134 / 40%), transparent),
+      var(--surface);
     opacity: 0;
     visibility: hidden;
     touch-action: none;
@@ -199,7 +200,7 @@
     border-block: 1px solid var(--line);
     padding: 6px max(var(--gutter), env(safe-area-inset-right))
       max(18px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
-    box-shadow: var(--shadow-lg);
+    box-shadow: 0 14px 26px -18px rgb(38 28 20 / 23%);
     max-height: calc(100dvh - 72px);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -222,14 +223,26 @@
     margin-left: auto;
     color: var(--muted);
   }
-  .mobile-menu nav a[aria-current]::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    background: var(--accent);
-    border-radius: 50%;
+  .mobile-menu nav .slot-roll {
+    padding-block: 0.12em;
   }
-  .mobile-menu nav a:is(:last-child, [aria-current]),
+  .mobile-menu nav .slot-roll::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .mobile-menu[open] nav a[aria-current] .slot-roll::after,
+  .mobile-menu
+    nav
+    a:is([data-press], :where(html:not([data-touch])) :hover, :focus-visible)
+    .slot-roll::after {
+    transform: scaleX(1);
+  }
+  .mobile-menu nav a:last-child,
   .mobile-menu nav a:is([data-press], :where(html:not([data-touch])) :hover, :focus-visible) {
     color: var(--accent);
 
@@ -288,6 +301,9 @@
   }
   .mobile-menu nav a {
     transition: color 180ms;
+  }
+  .mobile-menu nav .slot-roll::after {
+    transition: transform 320ms var(--ease-expo);
   }
   .mobile-menu[open] nav a {
     animation: menu-link-in 380ms var(--ease-expo) backwards;

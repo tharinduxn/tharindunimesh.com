@@ -79,7 +79,8 @@ export function Header({ home = false }: { home?: boolean }) {
           if (entry.isIntersecting) setActive(entry.target.id);
         }
       },
-      { rootMargin: "-10% 0px -65% 0px", threshold: 0 },
+      // A narrow band keeps the same section active in both scroll directions.
+      { rootMargin: "-28% 0px -71% 0px" },
     );
     if (home)
       document
