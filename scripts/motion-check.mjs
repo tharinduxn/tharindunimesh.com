@@ -190,7 +190,7 @@ try {
   await place(".footer-wrap", 0);
   await expect.poll(footerWidth).toBe(1);
   await expect(footer).toHaveCSS("transform", "none");
-  const scene = footer.locator(".footer-coast");
+  const scene = footer.locator(".footer-scene");
   const sceneAnimations = () =>
     scene.evaluate((el) => el.getAnimations({ subtree: true }).map((a) => a.animationName ?? a.id));
   await expect
@@ -198,6 +198,7 @@ try {
     .toEqual(
       expect.arrayContaining([
         "coast-glide",
+        "coast-soar",
         "coast-wing",
         "coast-boat-drift",
         "coast-wake",
@@ -205,6 +206,16 @@ try {
         "coast-ripples",
       ]),
     );
+  const flock = await scene.locator(".footer-gull").evaluateAll((birds) =>
+    birds.map((bird) => ({
+      blend: getComputedStyle(bird).mixBlendMode,
+      fill: getComputedStyle(bird.querySelector("path")).fill,
+      beat: getComputedStyle(bird.querySelector("path")).animationDuration,
+    })),
+  );
+  expect(flock.every((bird) => bird.blend === "normal")).toBe(true);
+  expect(new Set(flock.map((bird) => bird.fill)).size).toBe(1);
+  expect(new Set(flock.map((bird) => bird.beat)).size).toBe(flock.length);
   // A passing crest should lift and pitch the boat in both directions.
   const boatFrames = await scene.locator(".coast-boat-drift").evaluate((boat) =>
     boat
@@ -219,16 +230,44 @@ try {
     const values = boatFrames.map((frame) => frame[property]);
     expect(Math.min(...values)).toBeLessThan(0);
     expect(Math.max(...values)).toBeGreaterThan(0);
-    expect(values.at(-1)).toBeCloseTo(0);
+    expect(values.at(-1)).toBeCloseTo(values[0]);
   }
-  const loops = await footer.evaluate(
-    (el) =>
-      el
-        .getAnimations({ subtree: true })
-        .filter((a) => a.effect.getTiming().iterations === Infinity).length,
-  );
-  expect(loops).toBe(0);
-  await place(".footer-wrap", 0.72);
+  // Seek across a full cycle without waiting for the longest animation.
+  const looping = await scene.evaluate((el) => {
+    const animations = el.getAnimations({ subtree: true });
+    return animations.every((animation) => {
+      const effect = animation.effect;
+      const { delay, duration, iterations } = effect.getTiming();
+      if (iterations !== Infinity) return false;
+      animation.currentTime = delay + duration + 100;
+      return effect.getComputedTiming().currentIteration === 1;
+    });
+  });
+  expect(looping).toBe(true);
+  // Follow the lead bird through the name, down to the palms and back.
+  const flight = await scene
+    .locator(".footer-gull")
+    .first()
+    .evaluate((bird) => {
+      const name = bird.parentElement.getBoundingClientRect();
+      const glide = bird.getAnimations().find((a) => a.animationName === "coast-glide");
+      const { duration, delay } = glide.effect.getTiming();
+      return [0, 0.35, 0.7, 1].map((progress) => {
+        glide.currentTime = duration * (1 + progress) + delay;
+        const rect = bird.getBoundingClientRect();
+        return {
+          x: (rect.x + rect.width / 2 - name.x) / name.width,
+          y: (rect.y + rect.height / 2 - name.y) / name.height,
+        };
+      });
+    });
+  expect(flight[0].y).toBeGreaterThan(1);
+  expect(flight[1].y).toBeLessThan(0.9);
+  expect(flight[2].x).toBeLessThan(0.2);
+  expect(flight[2].y).toBeGreaterThan(1);
+  expect(flight[3].x).toBeCloseTo(flight[0].x, 2);
+  expect(flight[3].y).toBeCloseTo(flight[0].y, 2);
+  await place(".footer-wrap", 0.85);
   await expect.poll(footerWidth).toBeLessThan(1);
   await expect.poll(sceneAnimations).toEqual([]);
   await place(".footer-wrap", 0);

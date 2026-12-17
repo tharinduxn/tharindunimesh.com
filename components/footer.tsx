@@ -69,33 +69,29 @@ export function Footer() {
           </a>
         </div>
 
-        <div className="footer-signature container">
-          <a href="#main-content" aria-label="Tharindu Nimesh — back to top" data-cursor="Top ↑">
-            {Array.from("tharindu.").map((letter) => (
-              <span key={letter} aria-hidden="true">
-                {letter}
-              </span>
-            ))}
-          </a>
-        </div>
-
         <FooterScene>
-          <div className="footer-sun" />
-          <svg className="footer-gulls" viewBox="0 0 180 70" fill="currentColor">
-            {[
-              "translate(0 0)",
-              "translate(52 32) rotate(-10) scale(.75)",
-              "translate(93 9) rotate(12) scale(.55)",
-              "translate(127 48) rotate(-9) scale(.45)",
-              "translate(162 26) scale(.36)",
-            ].map((position) => (
-              <g key={position} transform={position}>
-                <path d="M17 14Q11 7 0 5Q10 3 17 9Z" />
-                <path d="M16 9Q19 1 33 0Q21 3 17 14Z" />
-              </g>
+          <div className="footer-signature container">
+            <a href="#main-content" aria-label="Tharindu Nimesh — back to top" data-cursor="Top ↑">
+              {Array.from("tharindu.").map((letter) => (
+                <span key={letter} aria-hidden="true">
+                  {letter}
+                </span>
+              ))}
+            </a>
+            {Array.from({ length: 5 }, (_, index) => (
+              <div key={index} className="footer-gull" aria-hidden="true">
+                <svg viewBox="0 0 34 16">
+                  <path d="M17 14Q11 7 0 5Q10 3 17 9Z" />
+                  <path d="M16 9Q19 1 33 0Q21 3 17 14Z" />
+                </svg>
+              </div>
             ))}
-          </svg>
-          <FooterCoast />
+          </div>
+
+          <div className="footer-coast" aria-hidden="true">
+            <div className="footer-sun" />
+            <FooterCoast />
+          </div>
         </FooterScene>
       </div>
 
