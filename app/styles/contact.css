@@ -44,8 +44,8 @@
   letter-spacing: -0.035em;
   transition: color var(--duration-fast);
 }
-.contact-email > a:hover,
-.copy-button:hover {
+.contact-email > a:is([data-press], :where(html:not([data-touch])) :hover),
+.copy-button:is([data-press], :where(html:not([data-touch])) :hover) {
   color: var(--accent);
   border-color: var(--accent);
 }
@@ -57,6 +57,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 50%;
   transition:
+    scale var(--duration-fast),
     border-color var(--duration-fast),
     color var(--duration-fast);
 }
@@ -81,7 +82,7 @@
   border-radius: 50%;
   background: var(--paper);
 }
-.contact-socials a:is(:hover, :focus-visible) {
+.contact-socials a:is([data-press], :where(html:not([data-touch])) :hover, :focus-visible) {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--paper);
@@ -92,9 +93,10 @@
       background-color 200ms,
       color 200ms,
       border-color 200ms,
+      scale 180ms var(--ease-out),
       translate 300ms var(--ease-out);
   }
-  .contact-socials a:is(:hover, :focus-visible) {
+  .contact-socials a:is([data-press], :where(html:not([data-touch])) :hover, :focus-visible) {
     translate: 0 -3px;
   }
 }

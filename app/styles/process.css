@@ -225,6 +225,21 @@
     max-width: none;
   }
 }
+@media (width < 600px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .process-card {
+    position: sticky;
+    top: calc(84px + var(--card-index) * 14px);
+  }
+  .process-card-surface {
+    box-shadow:
+      0 -6px 20px rgb(30 31 28 / 5%),
+      var(--shadow-sm);
+  }
+  .process-steps h3 span {
+    display: inline-block;
+    margin-right: 3px;
+  }
+}
 @media (min-width: 600px) and (max-width: 900px) {
   .process-steps {
     display: grid;

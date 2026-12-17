@@ -53,56 +53,40 @@ export function Process() {
     if (!list) return;
 
     const mm = gsap.matchMedia();
-    mm.add(
-      "((max-width: 900px) or (max-height: 639px)) and (prefers-reduced-motion: no-preference)",
-      () => {
-        const cards = Array.from(list.children);
-        const observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.intersectionRatio >= 0.6) setActiveIndex(cards.indexOf(entry.target));
-            }
-          },
-          { threshold: 0.6 },
-        );
-        cards.forEach((card) => observer.observe(card));
-        return () => observer.disconnect();
-      },
-    );
-    mm.add(
-      "(min-width: 901px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)",
-      () => {
-        const cards = gsap.utils.toArray<HTMLLIElement>(".process-card", list);
-        cards.forEach((card, index) => {
-          ScrollTrigger.create({
-            trigger: card,
-            start: "top 58%",
-            end: "bottom 36%",
-            onEnter: () => setActiveIndex(index),
-            onEnterBack: () => setActiveIndex(index),
-          });
-
-          const nextCard = cards[index + 1];
-          if (nextCard) {
-            const inner = card.querySelector<HTMLElement>(".process-card-surface");
-            if (inner) {
-              gsap.to(inner, {
-                scale: 0.935 - (cards.length - 1 - index) * 0.006,
-                y: -8,
-                opacity: 0.68,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: nextCard,
-                  start: "top 72%",
-                  end: "top 24%",
-                  scrub: true,
-                },
-              });
-            }
-          }
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const cards = gsap.utils.toArray<HTMLLIElement>(".process-card", list);
+      cards.forEach((card, index) => {
+        const isStacked = () => getComputedStyle(card).position === "sticky";
+        ScrollTrigger.create({
+          trigger: card,
+          start: "top 48%",
+          end: "max",
+          onEnter: () => setActiveIndex(index),
+          onLeaveBack: () => setActiveIndex(Math.max(0, index - 1)),
         });
-      },
-    );
+
+        const nextCard = cards[index + 1];
+        if (nextCard) {
+          const inner = card.querySelector<HTMLElement>(".process-card-surface");
+          if (inner) {
+            gsap.to(inner, {
+              scale: () => (isStacked() ? 0.935 - (cards.length - 1 - index) * 0.006 : 0.97),
+              y: () => (isStacked() ? -8 : 0),
+              // Keep the surface opaque so lower cards never show through the stack.
+              backgroundColor: "var(--surface)",
+              ease: "none",
+              scrollTrigger: {
+                trigger: nextCard,
+                start: () => (isStacked() ? "top 50%" : "top 20%"),
+                end: () => (isStacked() ? "top 24%" : "top top"),
+                invalidateOnRefresh: true,
+                scrub: true,
+              },
+            });
+          }
+        }
+      });
+    });
 
     return () => mm.revert();
   }, []);

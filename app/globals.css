@@ -210,13 +210,14 @@ img {
     color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
+    box-shadow var(--duration-fast) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
 }
 .button-dark {
   background: var(--ink);
   color: var(--paper);
 }
-.button-dark:hover {
+.button-dark:is([data-press], :where(html:not([data-touch])) :hover) {
   background: var(--accent);
   border-color: var(--accent);
   box-shadow: var(--shadow-sm);
@@ -226,17 +227,17 @@ img {
   color: var(--ink);
   border-color: var(--line-strong);
 }
-.button-outline:hover {
+.button-outline:is([data-press], :where(html:not([data-touch])) :hover) {
   background: var(--surface-elevated);
   border-color: var(--ink);
 }
-.button:hover .arrow--up-right {
+.button:is([data-press], :where(html:not([data-touch])) :hover) .arrow--up-right {
   transform: translate(2px, -2px);
 }
-.button:hover .arrow--down {
+.button:is([data-press], :where(html:not([data-touch])) :hover) .arrow--down {
   transform: rotate(135deg) translate(2px, -2px);
 }
-.button:hover .arrow--right {
+.button:is([data-press], :where(html:not([data-touch])) :hover) .arrow--right {
   transform: rotate(45deg) translate(2px, -2px);
 }
 .text-link {
@@ -247,15 +248,17 @@ img {
   font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  transition: color var(--duration-fast) var(--ease-out);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
 }
-.text-link:hover {
+.text-link:is([data-press], :where(html:not([data-touch])) :hover) {
   color: var(--accent);
 }
-.text-link:hover .arrow--up-right {
+.text-link:is([data-press], :where(html:not([data-touch])) :hover) .arrow--up-right {
   transform: translate(2px, -2px);
 }
-.text-link:hover .arrow--right {
+.text-link:is([data-press], :where(html:not([data-touch])) :hover) .arrow--right {
   transform: rotate(45deg) translate(2px, -2px);
 }
 .pill {
@@ -359,7 +362,9 @@ img {
   transform-origin: left;
   transition: transform 360ms var(--ease-out);
 }
-.hero-actions .text-link:is(:hover, :focus-visible) span::after {
+.hero-actions
+  .text-link:is([data-press], :where(html:not([data-touch])) :hover, :focus-visible)
+  span::after {
   transform: scaleX(1);
 }
 .hero-portrait {
@@ -508,9 +513,15 @@ img {
     background: var(--surface-elevated);
   }
   .hero-portrait::before,
-  .hero-portrait .portrait-index,
-  .hero-portrait .portrait-cross {
+  .hero-portrait .portrait-index {
     display: none;
+  }
+  .hero-portrait .portrait-cross {
+    top: 4px;
+    right: 4px;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
   }
   .portrait-image-wrap {
     aspect-ratio: 1;

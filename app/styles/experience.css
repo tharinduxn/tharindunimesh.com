@@ -186,7 +186,7 @@
   margin: 16px 0 0;
   max-width: 52ch;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .milestone-item[data-active="true"] > :not(.milestone-dot) {
     transform: translateX(6px);
   }
@@ -224,5 +224,46 @@
   }
   .milestone-item h3 {
     font-size: 21px;
+  }
+}
+@media (max-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .journey-aside {
+    display: flex;
+    top: 0;
+    transition: top 420ms var(--ease-expo);
+    z-index: 2;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    align-items: center;
+    gap: 14px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding-block: 12px;
+    margin-bottom: 14px;
+  }
+  .navigation:not([data-hidden]) ~ main .journey-aside {
+    top: 72px;
+    transition-duration: 240ms;
+  }
+  .journey-year-window {
+    height: 38px;
+  }
+  .journey-year-folio {
+    font-size: 36px;
+  }
+  .journey-aside-meta {
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+  }
+  .journey-aside-steps {
+    margin-top: 0;
+    gap: 4px;
+  }
+  .journey-step-bar {
+    width: 10px;
+  }
+  .journey-step-bar[data-active="true"] {
+    width: 24px;
   }
 }

@@ -250,6 +250,9 @@ export function Expertise() {
                 <p>{capability.detail}</p>
                 <span className="eyebrow">{capability.tools}</span>
               </div>
+              <span className="capability-diagram" aria-hidden="true">
+                <CapabilityBlueprint activeIdx={index} />
+              </span>
               <span className="capability-symbol" aria-hidden="true">
                 ↗
               </span>

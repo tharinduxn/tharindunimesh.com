@@ -36,6 +36,9 @@ try {
   await page.locator(".project-showcase").evaluate((el) => el.scrollIntoView());
   const preview = page.locator('.project-slide[aria-hidden="false"] .project-visual img').first();
   await expect.poll(() => preview.evaluate((image) => image.style.transform)).not.toBe("");
+  const desktopPreview = page.locator('.project-slide[aria-hidden="false"] .project-preview');
+  await desktopPreview.hover();
+  await expect(desktopPreview.locator(".project-visual")).toHaveCSS("border-radius", "10px");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
   await expect(preview).not.toHaveAttribute("style", /transform/);
@@ -75,14 +78,80 @@ try {
   mobile.on("pageerror", (error) => errors.push(error.message));
   await mobile.goto(baseURL, { waitUntil: "networkidle" });
   await expect(mobile.locator(".overture-stage")).toBeHidden();
+  const client = await touch.newCDPSession(mobile);
+  const place = async (selector, ratio) =>
+    mobile
+      .locator(selector)
+      .first()
+      .evaluate((element, y) => {
+        window.scrollBy({
+          top: element.getBoundingClientRect().top - innerHeight * y,
+          behavior: "instant",
+        });
+      }, ratio);
+  async function press(target) {
+    const { x, y, width, height } = await target.boundingBox();
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: x + width * 0.3, y: y + height / 2 }],
+    });
+  }
+  const portrait = mobile.locator(".portrait-image-wrap");
+  await press(portrait);
+  await expect(portrait).toHaveAttribute("data-lit", "true");
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(portrait).not.toHaveAttribute("data-lit", "true");
+  const cta = mobile.locator(".hero-actions .button");
+  await press(cta);
+  await expect(cta.locator(".slot-roll-primary")).not.toHaveCSS("transform", "none");
+  await client.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+  await expect(cta).not.toHaveAttribute("data-press", "");
+  await expect(cta.locator(".slot-roll-primary")).toHaveCSS("transform", "none");
+  await place(".hero", -0.16);
+  await expect(portrait.locator("img")).not.toHaveCSS("transform", "none");
+  await place(".about-lead", 0.58);
+  const words = mobile.locator(".about-lead > *");
+  await expect(words.first()).toHaveCSS("opacity", "1");
+  await expect(words.last()).not.toHaveCSS("opacity", "1");
+  await place(".capability", 0.46);
+  await expect(mobile.locator(".capability.in-focus .capability-diagram")).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  await expect(words.last()).toHaveCSS("opacity", "1");
+  await place(".process-steps", -0.31);
+  const card = mobile.locator(".process-card").first();
+  await expect(card).toHaveCSS("position", "sticky");
+  await expect(card.locator(".process-card-surface")).toHaveCSS("opacity", "1");
+  await expect(mobile.locator(".capability.in-focus")).toHaveCount(0);
+  await place(".project-preview", 0.36);
+  const visual = mobile.locator('.project-slide[aria-hidden="false"] .project-visual');
+  await expect(visual).toHaveCSS("border-radius", "10px");
+  await place(".moment-album", 0.4);
+  const albumImage = mobile.locator(".moment-album img").first();
+  await expect(albumImage).not.toHaveCSS("transform", "none");
+  await place(".contact-top", 0.66);
+  await expect(mobile.locator(".contact-line-2")).not.toHaveCSS("opacity", "1");
+  await place(".contact-top", 0.32);
+  await expect(mobile.locator(".contact-line-2")).toHaveCSS("opacity", "1");
+  await mobile.emulateMedia({ reducedMotion: "reduce" });
+  await expect(albumImage).toHaveCSS("transform", "none");
+  await expect(card).toHaveCSS("position", "static");
+  await expect(words).toHaveCount(0);
+  await expect(mobile.locator(".in-focus")).toHaveCount(0);
+  await mobile.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await mobile.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(words.first()).toBeAttached();
   await mobile.locator(".mobile-menu summary").tap();
-  await mobile.getByRole("navigation", { name: "Mobile navigation" }).getByText("Moments").tap();
+  await mobile
+    .getByRole("navigation", { name: "Mobile navigation" })
+    .getByRole("link", { name: "Moments" })
+    .tap();
   await expect(mobile.locator("#moments h2")).toBeInViewport({ ratio: 1 });
   await expect(mobile.locator(".moment-album").first()).toBeInViewport({ ratio: 1 });
   await mobile.locator(".moment-album").first().tap();
   const viewer = mobile.getByRole("dialog");
   await expect(viewer).toBeVisible();
-  const client = await touch.newCDPSession(mobile);
   async function swipeLeft(target) {
     const { x, y, width, height } = await target.boundingBox();
     for (let i = 0; i <= 8; i++) {

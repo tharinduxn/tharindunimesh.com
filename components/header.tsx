@@ -159,7 +159,12 @@ export function Header({ home = false }: { home?: boolean }) {
                 href={`${home ? "" : "/"}#${link.id}`}
                 onClick={() => closeMenu(link.id)}
               >
-                {link.label}
+                <span className="slot-roll">
+                  <span className="slot-roll-primary">{link.label}</span>
+                  <span className="slot-roll-clone" aria-hidden="true">
+                    {link.label}
+                  </span>
+                </span>
                 <Arrow />
               </Link>
             ))}

@@ -10,6 +10,48 @@ function activeMain() {
 /** Progressive enhancement: server-rendered content is always visible. */
 export function MotionEffects() {
   useEffect(() => {
+    // Touch can leave the browser's :hover latched after a tap. Keep feedback
+    // brief and release immediately when a swipe takes over.
+    const root = document.documentElement;
+    let pressed: Element | null = null;
+    let timer = 0;
+    const clear = () => {
+      window.clearTimeout(timer);
+      pressed?.removeAttribute("data-press");
+      pressed = null;
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!event.isPrimary) return;
+      const touch = event.pointerType === "touch";
+      root.toggleAttribute("data-touch", touch);
+      if (event.type !== "pointerdown") return;
+      clear();
+      if (!touch || !(event.target instanceof Element)) return;
+      pressed = event.target.closest(
+        "a, button:enabled, summary, .footer-signature span, .capability, .portrait-image-wrap",
+      );
+      pressed?.setAttribute("data-press", "");
+    };
+    const release = () => {
+      if (pressed) timer = window.setTimeout(clear, 400);
+    };
+    document.addEventListener("pointerover", onPointer);
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("pointerup", release);
+    document.addEventListener("pointercancel", clear);
+    window.addEventListener("blur", clear);
+    return () => {
+      clear();
+      root.removeAttribute("data-touch");
+      document.removeEventListener("pointerover", onPointer);
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("pointerup", release);
+      document.removeEventListener("pointercancel", clear);
+      window.removeEventListener("blur", clear);
+    };
+  }, []);
+
+  useEffect(() => {
     const main = activeMain();
     if (!main) return;
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
@@ -59,7 +101,7 @@ export function MotionEffects() {
       stop();
       if (!motion.matches) return;
       const selector = compact.matches
-        ? "[data-reveal], [data-reveal-mobile], .about-grid h2, .about-lead, .process-intro, .work-header, .project-showcase, .moment-album, .contact-info, .case-main-visual"
+        ? "[data-reveal], [data-reveal-mobile], .process-intro, .work-header, .moment-album, .contact-description"
         : "[data-reveal], .moment-album";
       main.querySelectorAll(selector).forEach((element) => {
         if (!seen.has(element)) observer.observe(element);
@@ -78,9 +120,8 @@ export function MotionEffects() {
   }, []);
 
   useEffect(() => {
-    const desktop = window.matchMedia(
-      "(min-width: 901px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
-    );
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const desktop = window.matchMedia("(min-width: 901px) and (pointer: fine)");
     let disposed = false;
     let generation = 0;
     let stopScroll: (() => void) | undefined;
@@ -112,7 +153,7 @@ export function MotionEffects() {
     );
 
     const startWheel = () => {
-      if (!desktop.matches || stopScroll || loadingScroll) return;
+      if (!motion.matches || !desktop.matches || stopScroll || loadingScroll) return;
       loadingScroll = true;
       const current = generation;
       void import("@/lib/scroll-motion")
@@ -135,19 +176,21 @@ export function MotionEffects() {
       observer.disconnect();
       imageCleanups.forEach((cleanup) => cleanup());
       imageCleanups.clear();
-      if (!desktop.matches || disposed) return;
+      if (!motion.matches || disposed) return;
       visuals?.forEach((element) => {
         if (!visited.has(element)) observer.observe(element);
       });
     };
     sync();
     window.addEventListener("wheel", startWheel, { passive: true });
+    motion.addEventListener("change", sync);
     desktop.addEventListener("change", sync);
     return () => {
       disposed = true;
       sync();
       observer.disconnect();
       window.removeEventListener("wheel", startWheel);
+      motion.removeEventListener("change", sync);
       desktop.removeEventListener("change", sync);
     };
   }, []);

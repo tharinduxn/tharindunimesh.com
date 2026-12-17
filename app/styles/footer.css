@@ -67,7 +67,7 @@
   min-height: 44px;
 }
 
-.footer-nav a:hover {
+.footer-nav a:is([data-press], :where(html:not([data-touch])) :hover) {
   color: var(--accent);
 }
 
@@ -84,7 +84,7 @@
     background-color 250ms;
 }
 
-.footer-return:is(:hover, :focus-visible) svg {
+.footer-return:is([data-press], :where(html:not([data-touch])) :hover, :focus-visible) svg {
   color: var(--paper);
   background: var(--ink);
   border-color: var(--ink);
@@ -169,7 +169,7 @@
   outline-color: var(--dark-accent);
 }
 
-.footer-socials a:hover,
+.footer-socials a:is([data-press], :where(html:not([data-touch])) :hover),
 .footer-socials .slot-roll-clone {
   color: var(--dark-accent);
 }
@@ -338,24 +338,22 @@
       color 0.35s;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .footer-return:hover path {
-      animation: footer-arrow 0.55s var(--ease-out);
-    }
+  .footer-return:is([data-press], :where(html:not([data-touch])) :hover) path {
+    animation: footer-arrow 0.55s var(--ease-out);
+  }
 
-    .footer-socials a:hover .arrow {
-      animation: arrow-roll-ur 0.48s var(--ease-expo);
-    }
+  .footer-socials a:is([data-press], :where(html:not([data-touch])) :hover) .arrow {
+    animation: arrow-roll-ur 0.48s var(--ease-expo);
+  }
 
-    .footer-signature span:hover {
-      transform: translateY(-0.07em);
-      color: var(--accent);
-    }
+  .footer-signature span:is([data-press], :where(html:not([data-touch])) :hover) {
+    transform: translateY(-0.07em);
+    color: var(--accent);
+  }
 
-    .footer-signature span:has(+ span:hover),
-    .footer-signature span:hover + span {
-      transform: translateY(-0.03em);
-    }
+  .footer-signature span:has(+ span:is([data-press], :where(html:not([data-touch])) :hover)),
+  .footer-signature span:is([data-press], :where(html:not([data-touch])) :hover) + span {
+    transform: translateY(-0.03em);
   }
 }
 

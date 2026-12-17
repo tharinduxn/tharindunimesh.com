@@ -51,7 +51,7 @@
   color: var(--muted);
   transition: color var(--duration-fast) var(--ease-out);
 }
-.desktop-nav > a:hover,
+.desktop-nav > a:is([data-press], :where(html:not([data-touch])) :hover),
 .desktop-nav > a[aria-current] {
   color: var(--ink);
 }
@@ -67,7 +67,7 @@
   transform-origin: right;
   transition: transform var(--duration-base) var(--ease-expo);
 }
-.desktop-nav > a:hover::after,
+.desktop-nav > a:is([data-press], :where(html:not([data-touch])) :hover)::after,
 .desktop-nav > a[aria-current]::after {
   transform: scaleX(1);
   transform-origin: left;
@@ -93,11 +93,11 @@
   width: 14px;
   height: 14px;
 }
-.nav-contact:hover {
+.nav-contact:is([data-press], :where(html:not([data-touch])) :hover) {
   background: var(--ink);
   color: var(--paper);
 }
-.nav-contact:hover .arrow {
+.nav-contact:is([data-press], :where(html:not([data-touch])) :hover) .arrow {
   transform: translate(2px, -2px);
 }
 .mobile-menu {
@@ -206,6 +206,21 @@
   }
 }
 @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .mobile-menu summary {
+    transition: scale 180ms var(--ease-out);
+  }
+  .mobile-menu nav a {
+    transition:
+      color 180ms,
+      translate 260ms var(--ease-expo);
+  }
+  .mobile-menu nav a:is([data-press], :where(html:not([data-touch])) :hover, :focus-visible) {
+    color: var(--accent);
+    translate: 5px 0;
+  }
+  .mobile-menu nav a[data-press] .arrow {
+    animation: arrow-roll-ur 0.48s var(--ease-expo);
+  }
   .mobile-menu[open] nav {
     animation: menu-open 220ms var(--ease-out);
   }

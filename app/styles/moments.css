@@ -30,6 +30,7 @@
   opacity: 0.68;
 }
 .moment-label {
+  transition: color 250ms var(--ease-out);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -54,7 +55,8 @@
 .moment-count + .arrow {
   margin-left: 0;
 }
-.moment-album:is(:hover, :focus-visible) .moment-label {
+.moment-album:is(.in-focus, [data-press], :where(html:not([data-touch])) :hover, :focus-visible)
+  .moment-label {
   color: var(--accent);
 }
 body:has(.moment-viewer[open]) {
@@ -91,7 +93,7 @@ body:has(.moment-viewer[open]) {
   color: inherit;
   line-height: 1;
 }
-.moment-viewer button:is(:hover, :focus-visible) {
+.moment-viewer button:is([data-press], :where(html:not([data-touch])) :hover, :focus-visible) {
   background: var(--paper);
   color: var(--ink);
 }
@@ -118,14 +120,16 @@ body:has(.moment-viewer[open]) {
 .moment-toolbar button:first-child {
   rotate: 180deg;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .moment-print img {
     transition: transform 550ms var(--ease-out);
   }
-  .moment-album:is(:hover, :focus-visible) img {
+  .moment-album:is(.in-focus, [data-press], :where(html:not([data-touch])) :hover, :focus-visible)
+    img {
     transform: scale(1.045);
   }
-  .moment-album:is(:hover, :focus-visible) .arrow {
+  .moment-album:is(.in-focus, [data-press], :where(html:not([data-touch])) :hover, :focus-visible)
+    .arrow {
     transform: translate(2px, -2px);
   }
 }
