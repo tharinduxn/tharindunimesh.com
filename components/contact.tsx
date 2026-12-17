@@ -35,7 +35,7 @@ export function Contact() {
               </span>
             </h2>
           </div>
-          <p className="contact-description">
+          <p className="contact-description" data-reveal>
             Building a product, hiring for your team, or just curious about my work? I’d love to
             hear from you.
           </p>

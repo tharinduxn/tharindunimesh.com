@@ -208,7 +208,7 @@ export function Projects() {
       className="section container work-section"
       aria-labelledby="work-heading"
     >
-      <header className="section-intro work-header">
+      <header className="section-intro work-header" data-reveal>
         <div className="section-label eyebrow">Selected work</div>
         <h2 className="section-heading" id="work-heading">
           Built for a purpose. <span className="muted">Made for people.</span>

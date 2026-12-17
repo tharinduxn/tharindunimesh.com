@@ -97,7 +97,7 @@ export function Process() {
       id="approach"
       aria-labelledby="process-heading"
     >
-      <div className="process-intro">
+      <div className="process-intro" data-reveal>
         <div className="section-label eyebrow">How I work</div>
         <h2 className="section-heading" id="process-heading">
           A clear process.

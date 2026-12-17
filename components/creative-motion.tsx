@@ -157,22 +157,28 @@ export function CreativeMotion() {
         }
       }
 
-      const expertise = document.querySelector<HTMLElement>(".expertise-section");
-      if (expertise) {
-        gsap.fromTo(
-          expertise,
-          { clipPath: "inset(0% 4.2% 0% 4.2% round 28px)" },
-          {
-            clipPath: "inset(0% 0% 0% 0% round 0px)",
-            ease: "none",
-            scrollTrigger: {
-              trigger: expertise,
-              start: "top 88%",
-              end: "top 22%",
-              scrub: true,
-            },
+      const panels = document.querySelectorAll(".expertise-section, .footer-wrap");
+      for (const panel of panels) {
+        const opening = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: panel,
+            start: "top 88%",
+            // Short footers need to open fully by the end of the page.
+            end: "clamp(top 22%)",
+            scrub: true,
           },
+        });
+        opening.fromTo(
+          panel,
+          { clipPath: "inset(0% 4.2% 0% 4.2% round 28px)" },
+          { clipPath: "inset(0% 0% 0% 0% round 0px)" },
         );
+        // Keep the time and back-to-top control inside the rounded edges.
+        const footerContent = panel.querySelectorAll(".footer-top, .footer-signature");
+        if (footerContent.length) {
+          opening.from(footerContent, { scale: 0.94, transformOrigin: "center top" }, 0);
+        }
       }
 
       // Leave the carousel free to handle its own gestures after the reveal.

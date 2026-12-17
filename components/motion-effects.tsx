@@ -59,6 +59,11 @@ export function MotionEffects() {
     const running = new Set<Animation>();
     const seen = new WeakSet<Element>();
 
+    function track(animation: Animation) {
+      running.add(animation);
+      animation.onfinish = () => running.delete(animation);
+    }
+
     function reveal(element: Element, delay = 0) {
       const small = compact.matches;
       const animation = element.animate(
@@ -73,8 +78,26 @@ export function MotionEffects() {
           fill: "backwards",
         },
       );
-      running.add(animation);
-      animation.onfinish = () => running.delete(animation);
+      track(animation);
+
+      // Let the label lead, then uncover the heading without splitting its text.
+      const heading = element.querySelector(".section-heading");
+      if (heading) {
+        track(
+          heading.animate(
+            [
+              { clipPath: "inset(0 -0.1em 100% -0.1em)", translate: "0 0.35em" },
+              { clipPath: "inset(-0.15em -0.1em -0.15em -0.1em)", translate: "0 0" },
+            ],
+            {
+              duration: small ? 520 : 720,
+              delay: delay + 65,
+              easing: "cubic-bezier(.2,.8,.25,1)",
+              fill: "backwards",
+            },
+          ),
+        );
+      }
     }
 
     const observer = new IntersectionObserver(
@@ -100,9 +123,7 @@ export function MotionEffects() {
     const sync = () => {
       stop();
       if (!motion.matches) return;
-      const selector = compact.matches
-        ? "[data-reveal], [data-reveal-mobile], .process-intro, .work-header, .contact-description"
-        : "[data-reveal]";
+      const selector = compact.matches ? "[data-reveal], [data-reveal-mobile]" : "[data-reveal]";
       main.querySelectorAll(selector).forEach((element) => {
         if (!seen.has(element)) observer.observe(element);
       });

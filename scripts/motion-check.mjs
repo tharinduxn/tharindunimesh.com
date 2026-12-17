@@ -20,7 +20,7 @@ try {
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (...args) {
       if (this.hasAttribute("data-page-enter")) window.pageEntrances.push(this.textContent);
-      if (this.hasAttribute("data-reveal")) window.reveals.push(this.className);
+      if (this.matches("[data-reveal], .section-heading")) window.reveals.push(this.className);
       return animate.apply(this, args);
     };
   });
@@ -46,7 +46,9 @@ try {
     const top = document.querySelector("#expertise").getBoundingClientRect().top;
     window.scrollBy(0, top - innerHeight * 0.55);
   });
-  await expect.poll(() => page.evaluate(() => window.reveals)).toContain("section-top");
+  await expect
+    .poll(() => page.evaluate(() => window.reveals))
+    .toEqual(expect.arrayContaining(["section-top", "section-heading"]));
   await page.locator(".project-showcase").evaluate((el) => el.scrollIntoView());
   const preview = page.locator('.project-slide[aria-hidden="false"] .project-visual img').first();
   await expect.poll(() => preview.evaluate((image) => image.style.transform)).not.toBe("");
@@ -60,7 +62,7 @@ try {
     .poll(() =>
       page.evaluate(
         () =>
-          [...document.querySelectorAll("[data-reveal]")]
+          [...document.querySelectorAll("[data-reveal], .section-heading")]
             .flatMap((el) => el.getAnimations())
             .filter((a) => a.playState === "running").length,
       ),
@@ -180,7 +182,15 @@ try {
   await expect(mobile.locator(".contact-line-2")).not.toHaveCSS("opacity", "1");
   await place(".contact-top", 0.32);
   await expect(mobile.locator(".contact-line-2")).toHaveCSS("opacity", "1");
+  const footer = mobile.locator(".footer-wrap");
+  await place(".footer-wrap", 0.72);
+  await expect(footer).toHaveCSS("clip-path", /round/);
+  await place(".footer-wrap", 0);
+  await expect(footer).toHaveCSS("clip-path", "inset(0%)");
+  await place(".footer-wrap", 0.72);
+  await expect(footer).toHaveCSS("clip-path", /round/);
   await mobile.emulateMedia({ reducedMotion: "reduce" });
+  await expect(footer).toHaveCSS("clip-path", "none");
   await expect(visual).toHaveCSS("transform", "none");
   await expect(card).toHaveCSS("position", "static");
   await expect(words).toHaveCount(0);
