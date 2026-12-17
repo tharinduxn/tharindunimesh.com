@@ -378,24 +378,23 @@ img {
   position: relative;
   isolation: isolate;
   width: 100%;
-  max-width: 480px;
-  justify-self: end;
+  align-self: stretch;
 }
 .hero-portrait::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 4% 35% 9% -22%;
+  inset: 4% 35% 4% -22%;
   background: radial-gradient(circle, var(--accent) 1px, transparent 1.3px) 0 0 / 13px 13px;
   mask-image: radial-gradient(ellipse, black 12%, transparent 70%);
   opacity: 0.36;
   pointer-events: none;
 }
 .portrait-image-wrap {
-  position: relative;
+  position: absolute;
+  inset: 0;
   background: #0c1012;
   overflow: hidden;
-  aspect-ratio: 0.91;
   border-radius: var(--radius-sm);
   box-shadow: 0 16px 38px -22px rgb(30 31 28 / 0.38);
 }
@@ -433,12 +432,6 @@ img {
   font-weight: 300;
   line-height: 1;
 }
-.hero-portrait figcaption {
-  padding-top: 20px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.55;
-}
 @container (max-width: 820px) {
   .hero-grid {
     gap: 4cqi;
@@ -462,8 +455,15 @@ img {
     gap: 8px;
     font-size: 12px;
   }
-  .hero-portrait figcaption {
-    font-size: 12px;
+  .portrait-image-wrap img {
+    object-position: 57% center;
+  }
+  .portrait-cross {
+    top: 12px;
+    right: 12px;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
   }
   .portrait-index {
     left: 16px;
@@ -471,7 +471,7 @@ img {
     font-size: 9px;
   }
 }
-@media (width < 768px) {
+@container (width < 640px) {
   .hero-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
@@ -491,34 +491,14 @@ img {
     line-height: 1.58;
   }
   .hero-portrait {
-    display: grid;
-    grid-template-columns: clamp(96px, 36cqi, 154px) 1fr;
-    align-items: center;
-    gap: clamp(14px, 5cqi, 26px);
-    padding: 12px;
-    max-width: none;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface-elevated);
+    aspect-ratio: 6 / 5;
   }
   .hero-portrait::before,
   .hero-portrait .portrait-index {
     display: none;
   }
-  .hero-portrait .portrait-cross {
-    top: 4px;
-    right: 4px;
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
-  }
-  .portrait-image-wrap {
-    aspect-ratio: 1;
-    box-shadow: none;
-  }
-  .hero-portrait figcaption {
-    padding: 0;
-    font-size: clamp(13px, 4cqi, 16px);
+  .portrait-image-wrap img {
+    object-position: center 12%;
   }
 }
 @container (max-width: 340px) {

@@ -67,11 +67,6 @@ export function Hero() {
               +
             </span>
           </div>
-          <figcaption>
-            Human perspective.
-            <br />
-            Engineering mindset.
-          </figcaption>
         </figure>
       </div>
     </section>
