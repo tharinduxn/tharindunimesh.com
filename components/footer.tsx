@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FooterCoast } from "./footer-coast";
-import { FooterMotion } from "./footer-motion";
+import { FooterScene } from "./footer-motion";
 import { Arrow } from "./arrow";
 import { FooterLiveTime } from "./footer-live-time";
 
@@ -32,7 +32,7 @@ function LinkLabel({ children }: { children: string }) {
 
 export function Footer() {
   return (
-    <FooterMotion>
+    <footer className="footer-wrap">
       <div className="footer-sky">
         <div className="footer-top container">
           <div className="footer-place eyebrow">
@@ -71,25 +71,32 @@ export function Footer() {
 
         <div className="footer-signature container">
           <a href="#main-content" aria-label="Tharindu Nimesh — back to top" data-cursor="Top ↑">
-            {Array.from("tharindu.").map((letter, index) => (
-              <span key={letter} style={{ animationDelay: index * 48 + "ms" }} aria-hidden="true">
+            {Array.from("tharindu.").map((letter) => (
+              <span key={letter} aria-hidden="true">
                 {letter}
               </span>
             ))}
           </a>
         </div>
 
-        <div className="footer-coast" aria-hidden="true">
+        <FooterScene>
           <div className="footer-sun" />
           <svg className="footer-gulls" viewBox="0 0 180 70" fill="currentColor">
-            <path id="gull" d="M0 5Q10 3 16 9Q19 1 33 0Q21 3 17 14Q11 7 0 5Z" />
-            <use href="#gull" transform="translate(52 32) rotate(-10) scale(.75)" />
-            <use href="#gull" transform="translate(93 9) rotate(12) scale(.55)" />
-            <use href="#gull" transform="translate(127 48) rotate(-9) scale(.45)" />
-            <use href="#gull" transform="translate(162 26) scale(.36)" />
+            {[
+              "translate(0 0)",
+              "translate(52 32) rotate(-10) scale(.75)",
+              "translate(93 9) rotate(12) scale(.55)",
+              "translate(127 48) rotate(-9) scale(.45)",
+              "translate(162 26) scale(.36)",
+            ].map((position) => (
+              <g key={position} transform={position}>
+                <path d="M17 14Q11 7 0 5Q10 3 17 9Z" />
+                <path d="M16 9Q19 1 33 0Q21 3 17 14Z" />
+              </g>
+            ))}
           </svg>
           <FooterCoast />
-        </div>
+        </FooterScene>
       </div>
 
       <div className="footer-bottom container">
@@ -111,6 +118,6 @@ export function Footer() {
           ))}
         </ul>
       </div>
-    </FooterMotion>
+    </footer>
   );
 }

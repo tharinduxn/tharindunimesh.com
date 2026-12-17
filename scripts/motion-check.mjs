@@ -183,14 +183,62 @@ try {
   await place(".contact-top", 0.32);
   await expect(mobile.locator(".contact-line-2")).toHaveCSS("opacity", "1");
   const footer = mobile.locator(".footer-wrap");
+  const footerWidth = () =>
+    footer.evaluate((el) => el.getBoundingClientRect().width / el.offsetWidth);
   await place(".footer-wrap", 0.72);
-  await expect(footer).toHaveCSS("clip-path", /round/);
+  await expect.poll(footerWidth).toBeLessThan(1);
   await place(".footer-wrap", 0);
-  await expect(footer).toHaveCSS("clip-path", "inset(0%)");
+  await expect.poll(footerWidth).toBe(1);
+  await expect(footer).toHaveCSS("transform", "none");
+  const scene = footer.locator(".footer-coast");
+  const sceneAnimations = () =>
+    scene.evaluate((el) => el.getAnimations({ subtree: true }).map((a) => a.animationName ?? a.id));
+  await expect
+    .poll(sceneAnimations)
+    .toEqual(
+      expect.arrayContaining([
+        "coast-glide",
+        "coast-wing",
+        "coast-boat-drift",
+        "coast-wake",
+        "coast-shimmer path",
+        "coast-ripples",
+      ]),
+    );
+  // A passing crest should lift and pitch the boat in both directions.
+  const boatFrames = await scene.locator(".coast-boat-drift").evaluate((boat) =>
+    boat
+      .getAnimations()[0]
+      .effect.getKeyframes()
+      .map(({ transform }) => {
+        const matrix = new DOMMatrix(transform);
+        return { y: matrix.f, tilt: matrix.b };
+      }),
+  );
+  for (const property of ["y", "tilt"]) {
+    const values = boatFrames.map((frame) => frame[property]);
+    expect(Math.min(...values)).toBeLessThan(0);
+    expect(Math.max(...values)).toBeGreaterThan(0);
+    expect(values.at(-1)).toBeCloseTo(0);
+  }
+  const loops = await footer.evaluate(
+    (el) =>
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect.getTiming().iterations === Infinity).length,
+  );
+  expect(loops).toBe(0);
   await place(".footer-wrap", 0.72);
-  await expect(footer).toHaveCSS("clip-path", /round/);
+  await expect.poll(footerWidth).toBeLessThan(1);
+  await expect.poll(sceneAnimations).toEqual([]);
+  await place(".footer-wrap", 0);
+  await expect
+    .poll(sceneAnimations)
+    .toEqual(expect.arrayContaining(["coast-glide", "coast-boat-drift"]));
   await mobile.emulateMedia({ reducedMotion: "reduce" });
-  await expect(footer).toHaveCSS("clip-path", "none");
+  await expect.poll(sceneAnimations).toEqual([]);
+  await place(".footer-wrap", 0.72);
+  await expect(footer).toHaveCSS("transform", "none");
   await expect(visual).toHaveCSS("transform", "none");
   await expect(card).toHaveCSS("position", "static");
   await expect(words).toHaveCount(0);

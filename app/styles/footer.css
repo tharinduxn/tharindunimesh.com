@@ -4,26 +4,15 @@
   color: var(--dark-text);
   font-size: 13px;
   font-weight: 500;
-  view-timeline-name: --footer;
+  overflow: clip;
+  border-radius: clamp(14px, 1.6vw, 24px) clamp(14px, 1.6vw, 24px) 0 0;
 }
 
 .footer-sky {
-  position: relative;
-  isolation: isolate;
   overflow: clip;
   color: var(--coast-ink);
   border-top: 1px solid var(--line-strong);
-  background: linear-gradient(var(--surface), #f5dfc4 35%, #f7b180 64%, #ec7047 85%);
-}
-
-.footer-sky::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: url("/images/footer-grain.svg");
-  mix-blend-mode: multiply;
-  opacity: 0.22;
+  background: linear-gradient(var(--surface), #f7d9b9 35%, #f9ad72 64%, #ec7047 85%);
 }
 
 .footer-top,
@@ -77,7 +66,7 @@
 }
 
 .footer-return svg {
-  border: 1px solid;
+  border: 1px solid var(--accent);
   border-radius: 50%;
   transition:
     color 250ms,
@@ -122,6 +111,7 @@
   top: 0;
   width: calc(100% + 2px);
   height: calc(100% + 1px);
+  overflow: visible;
 }
 
 .footer-sun {
@@ -131,15 +121,37 @@
   width: 9%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #fff5c8;
-  box-shadow: 0 0 6vw #ffdd91;
+  background: radial-gradient(circle at 46% 42%, #fffbe0 0%, #fff2ba 62%, #ffd482 100%);
+  box-shadow:
+    0 0 4.5vw #ffe29a,
+    0 0 9vw rgb(255 166 78 / 55%);
 }
 
 .footer-gulls {
   position: absolute;
-  left: 53%;
+  left: 56%;
   top: 14%;
   width: 11.25%;
+  overflow: visible;
+}
+
+.coast-boat-drift,
+.coast-wake {
+  /* Pivot at the hull's waterline in the boat's local SVG coordinates. */
+  transform-origin: 31px 41px;
+}
+
+.coast-shimmer path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.coast-beam {
+  opacity: 0.6;
+}
+
+.coast-lantern {
+  filter: drop-shadow(0 0 6px #fff5c8);
 }
 
 .footer-bottom .eyebrow {
@@ -261,198 +273,78 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .footer-signature[data-in-view] a {
-    overflow: clip;
-  }
-
-  .footer-signature[data-in-view] a span {
-    animation: footer-rise 0.92s var(--ease-expo) backwards;
-  }
-
-  .footer-signature[data-in-view] a span:last-child {
-    animation: footer-dot 0.84s ease-in-out backwards;
-  }
-
-  /* Each layer returns to its resting position before the scene goes still. */
-  .footer-coast[data-in-view] {
-    .coast-hull,
-    .coast-palms,
-    .coast-wake,
-    .coast-shimmer,
-    .coast-lantern {
-      transform-box: fill-box;
-      transform-origin: center bottom;
-    }
-
-    .coast-hull {
-      animation: footer-sail 2.2s 0.45s ease-in-out 2;
-    }
-
-    .coast-wake {
-      animation: footer-wake 1.1s 0.45s ease-in-out 4;
-    }
-
-    .coast-shimmer {
+  /* Entry is relative to the visible footer height, even on tall screens. */
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 75%) {
+    .footer-wrap {
       transform-origin: center top;
-      animation: footer-shimmer 1.45s 0.45s ease-in-out 3;
-    }
-
-    .coast-ripples {
-      animation: footer-ripples 2.1s 0.45s ease-in-out 2;
-    }
-
-    .coast-palms {
-      animation: footer-breeze 4.4s ease-in-out;
-    }
-
-    .coast-east .coast-palms {
-      animation-delay: 0.32s;
-    }
-
-    .coast-lantern {
-      transform-origin: center;
-      animation: footer-light 3.6s 0.5s ease-in-out;
-    }
-
-    .footer-gulls {
-      animation: footer-glide 4.8s ease-in-out;
-    }
-  }
-
-  @supports (animation-timeline: view()) {
-    .footer-sun,
-    .footer-coast {
-      animation: footer-sunset linear both;
-      animation-timeline: --footer;
-      animation-range: entry 40% entry 100%;
-    }
-
-    .footer-coast {
-      animation-name: footer-depth;
+      animation: footer-open auto ease-out backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
     }
   }
 
   .footer-signature span {
-    transition:
-      transform 0.5s var(--ease-expo),
-      color 0.35s;
+    transition: color 180ms;
   }
 
-  .footer-return:is([data-press], :where(html:not([data-touch])) :hover) path {
-    animation: footer-arrow 0.55s var(--ease-out);
+  .footer-coast[data-in-view] {
+    .footer-gulls {
+      animation: coast-glide 4.8s linear forwards;
+    }
+
+    .footer-gulls g:nth-child(even) {
+      --wing-delay: 320ms;
+    }
+
+    .footer-gulls g:nth-child(3n) {
+      --wing-delay: 160ms;
+    }
+
+    .footer-gulls path {
+      transform-origin: 17px 12px;
+      animation: coast-wing 2.15s ease-in-out var(--wing-delay, 0ms) 2;
+    }
+
+    .footer-gulls path:last-child {
+      --downstroke: 42deg;
+    }
+  }
+
+  .footer-signature span:is([data-press], :where(html:not([data-touch])) :hover) {
+    color: var(--accent);
   }
 
   .footer-socials a:is([data-press], :where(html:not([data-touch])) :hover) .arrow {
     animation: arrow-roll-ur 0.48s var(--ease-expo);
   }
-
-  .footer-signature span:is([data-press], :where(html:not([data-touch])) :hover) {
-    transform: translateY(-0.07em);
-    color: var(--accent);
-  }
-
-  .footer-signature span:has(+ span:is([data-press], :where(html:not([data-touch])) :hover)),
-  .footer-signature span:is([data-press], :where(html:not([data-touch])) :hover) + span {
-    transform: translateY(-0.03em);
-  }
 }
 
-@keyframes footer-sunset {
+@keyframes footer-open {
   from {
-    transform: translateY(-45%);
+    transform: scale(0.95);
   }
 }
 
-@keyframes footer-depth {
-  from {
-    transform: translateY(8%);
-  }
-}
-
-@keyframes footer-rise {
-  from {
-    translate: 0 105%;
-    rotate: 7deg;
-  }
-}
-
-@keyframes footer-dot {
-  from {
-    translate: 0 34%;
-  }
-  32% {
-    translate: 0 -7%;
-  }
-  60% {
-    translate: 0 1%;
-  }
-  78% {
-    translate: 0 -1%;
-  }
-}
-
-@keyframes footer-glide {
-  from {
-    translate: 46% 34%;
-  }
-  60% {
-    translate: 12% -12%;
-  }
-}
-
-@keyframes footer-sail {
-  25% {
-    transform: translate(-1px, -2.6px) rotate(-2.5deg);
-  }
-  65% {
-    transform: translate(1px, 1px) rotate(2deg);
-  }
-}
-
-@keyframes footer-wake {
-  50% {
-    transform: scaleX(1.24);
-    opacity: 0.24;
-  }
-}
-
-@keyframes footer-shimmer {
-  50% {
-    transform: scale(0.91, 1.03);
-    opacity: 0.7;
-  }
-}
-
-@keyframes footer-ripples {
-  50% {
-    transform: translateX(10px);
-    opacity: 0.6;
-  }
-}
-
-@keyframes footer-breeze {
-  32% {
-    transform: skewX(-2deg);
-  }
-  72% {
-    transform: skewX(0.8deg);
-  }
-}
-
-@keyframes footer-light {
+@keyframes coast-glide {
   35% {
-    transform: scale(1.65);
-    filter: drop-shadow(0 0 6px #fff5c8);
+    transform: translate(-32%, -18%) rotate(-3deg);
+  }
+  70% {
+    transform: translate(-60%, 5%) rotate(2deg);
+    animation-timing-function: ease-out;
+  }
+  to {
+    transform: translate(-75%, -6%);
   }
 }
 
-@keyframes footer-arrow {
-  45% {
-    transform: translateY(-32px);
-    opacity: 0;
+@keyframes coast-wing {
+  12%,
+  37% {
+    transform: rotate(var(--downstroke, -38deg));
   }
-  46% {
-    transform: translateY(32px);
-    opacity: 0;
+  25%,
+  52% {
+    transform: rotate(0deg);
   }
 }
