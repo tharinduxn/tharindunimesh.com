@@ -72,12 +72,6 @@ pnpm build
 pnpm start
 ```
 
-## Beyond the Code gallery
-
-Add public JPG, PNG, WebP or AVIF photos to the matching folder under [public/images/moments](public/images/moments). The folders are `ieee`, `events` and `university`. Each empty album displays an illustrated cover.
-
-Name files in display order. For example, `01-Team-workshop.jpg` becomes the cover with the caption “Team workshop”. Refresh locally or rebuild and redeploy for production. Use files you have permission to share and remove private location metadata before publishing.
-
 ## Contact email
 
 Copy [`.env.example`](.env.example) to `.env.local` if the file doesn't exist. Set the same variables on your host and restart the app after changing them.

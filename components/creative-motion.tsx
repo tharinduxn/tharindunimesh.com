@@ -212,7 +212,7 @@ export function CreativeMotion() {
     });
     // A row or preview takes the hover state as it crosses the reading line.
     media.add("(hover: none) and (prefers-reduced-motion: no-preference)", () => {
-      const previews = document.querySelectorAll(".capability, .project-preview, .moment-album");
+      const previews = document.querySelectorAll(".capability, .project-preview");
       previews.forEach((preview) => {
         ScrollTrigger.create({
           trigger: preview,

@@ -127,15 +127,13 @@ try {
   await place(".project-preview", 0.36);
   const visual = mobile.locator('.project-slide[aria-hidden="false"] .project-visual');
   await expect(visual).toHaveCSS("border-radius", "10px");
-  await place(".moment-album", 0.4);
-  const albumImage = mobile.locator(".moment-album img").first();
-  await expect(albumImage).not.toHaveCSS("transform", "none");
+  await expect(mobile.locator("#journey + #contact")).toHaveCount(1);
   await place(".contact-top", 0.66);
   await expect(mobile.locator(".contact-line-2")).not.toHaveCSS("opacity", "1");
   await place(".contact-top", 0.32);
   await expect(mobile.locator(".contact-line-2")).toHaveCSS("opacity", "1");
   await mobile.emulateMedia({ reducedMotion: "reduce" });
-  await expect(albumImage).toHaveCSS("transform", "none");
+  await expect(visual).toHaveCSS("transform", "none");
   await expect(card).toHaveCSS("position", "static");
   await expect(words).toHaveCount(0);
   await expect(mobile.locator(".in-focus")).toHaveCount(0);
@@ -145,13 +143,10 @@ try {
   await mobile.locator(".mobile-menu summary").tap();
   await mobile
     .getByRole("navigation", { name: "Mobile navigation" })
-    .getByRole("link", { name: "Moments" })
+    .getByRole("link", { name: "Work" })
     .tap();
-  await expect(mobile.locator("#moments h2")).toBeInViewport({ ratio: 1 });
-  await expect(mobile.locator(".moment-album").first()).toBeInViewport({ ratio: 1 });
-  await mobile.locator(".moment-album").first().tap();
-  const viewer = mobile.getByRole("dialog");
-  await expect(viewer).toBeVisible();
+  await expect(mobile.locator("#work h2")).toBeInViewport({ ratio: 1 });
+  await expect(visual).toBeInViewport({ ratio: 1 });
   async function swipeLeft(target) {
     const { x, y, width, height } = await target.boundingBox();
     for (let i = 0; i <= 8; i++) {
@@ -164,17 +159,6 @@ try {
     }
     await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   }
-  await swipeLeft(viewer.locator(".moment-frame"));
-  await expect(viewer.locator(".eyebrow")).toContainText("2 /");
-  await viewer
-    .locator("img")
-    .evaluate((image) => Promise.all(image.getAnimations().map((a) => a.finished)));
-  await mobile.setViewportSize({ width: 844, height: 390 });
-  await expect(viewer.getByRole("button", { name: "Next image" })).toBeInViewport();
-  await viewer.getByRole("button", { name: "Close gallery" }).tap();
-  await expect(viewer).toBeHidden();
-  await mobile.setViewportSize({ width: 390, height: 844 });
-  await mobile.locator("#work").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   await mobile.getByRole("button", { name: "Pause automatic slideshow" }).tap();
   const activeSlide = mobile.locator('.project-slide[aria-hidden="false"]');
   await swipeLeft(activeSlide.locator(".project-preview"));

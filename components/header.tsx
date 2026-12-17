@@ -10,7 +10,6 @@ const links = [
   { id: "approach", label: "Approach" },
   { id: "work", label: "Work" },
   { id: "journey", label: "Journey" },
-  { id: "moments", label: "Moments" },
 ];
 
 export function Header({ home = false }: { home?: boolean }) {

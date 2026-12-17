@@ -101,8 +101,8 @@ export function MotionEffects() {
       stop();
       if (!motion.matches) return;
       const selector = compact.matches
-        ? "[data-reveal], [data-reveal-mobile], .process-intro, .work-header, .moment-album, .contact-description"
-        : "[data-reveal], .moment-album";
+        ? "[data-reveal], [data-reveal-mobile], .process-intro, .work-header, .contact-description"
+        : "[data-reveal]";
       main.querySelectorAll(selector).forEach((element) => {
         if (!seen.has(element)) observer.observe(element);
       });
