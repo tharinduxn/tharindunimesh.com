@@ -129,10 +129,6 @@
   line-height: 1.25;
   margin: 3px 0;
 }
-.contact-recipient p {
-  font-size: 13px;
-  color: var(--muted);
-}
 .contact-stamp {
   width: min(36%, 132px);
   height: auto;

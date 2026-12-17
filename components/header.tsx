@@ -170,7 +170,7 @@ export function Header({ home = false }: { home?: boolean }) {
             ))}
             <div className="mobile-menu-footer">
               <p className="eyebrow">Thoughtful products. Built right.</p>
-              <span className="eyebrow">Matara, Sri Lanka · Web &amp; mobile</span>
+              <span className="eyebrow">Web &amp; mobile</span>
             </div>
           </nav>
         </details>

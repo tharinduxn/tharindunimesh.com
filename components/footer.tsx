@@ -49,7 +49,7 @@ export function Footer() {
               <ellipse cx="12" cy="12" rx="4.5" ry="10" />
               <path d="M2 12h20M4 6.5q8 3 16 0M4 17.5q8-3 16 0" />
             </svg>
-            <span>Matara, Sri Lanka</span>
+            <span>My local time</span>
             <FooterLiveTime />
           </div>
 

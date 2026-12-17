@@ -46,7 +46,6 @@ export function Contact() {
             <div>
               <span className="eyebrow">To</span>
               <h3>Tharindu Nimesh</h3>
-              <p>Matara, Sri Lanka</p>
             </div>
             <CoastalStamp />
           </div>
@@ -127,7 +126,7 @@ function CoastalStamp() {
           letterSpacing="1"
           fill="#8d3a29"
         >
-          SRI LANKA
+          AIR MAIL
         </text>
       </g>
       <g stroke="#534337" fill="none" opacity=".56">

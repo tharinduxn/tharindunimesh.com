@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     template: "%s — Tharindu Nimesh",
   },
   description:
-    "Thoughtful digital products, built right. Tharindu Nimesh is a developer in Sri Lanka building considered web and mobile experiences with React, Next.js, and Flutter.",
+    "Thoughtful digital products, built right. Tharindu Nimesh designs and builds web and mobile products with React, Next.js, and Flutter.",
   openGraph: {
     title: "Tharindu Nimesh — Developer & Product Builder",
     description:

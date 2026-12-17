@@ -25,7 +25,7 @@
 
 ## The experience
 
-This is my space on the web: a collection of web and mobile projects, the decisions behind them, and the path I’m taking as a developer and product builder in Sri Lanka.
+This portfolio brings together my web and mobile projects, the decisions behind them, and my path as a developer and product builder.
 
 The visual language pairs warm ivory surfaces with charcoal type and terracotta accents. Large editorial headings give the work room to breathe; a darker, cinematic introduction brings a different energy to the first visit.
 
@@ -139,6 +139,6 @@ Found a rough edge or have a thoughtful suggestion? [Open an issue](https://gith
 ---
 
 <p align="center">
-  Built with care by <a href="https://github.com/tharinduxn"><strong>Tharindu Nimesh</strong></a> · Matara, Sri Lanka<br />
+  Built with care by <a href="https://github.com/tharinduxn"><strong>Tharindu Nimesh</strong></a><br />
   <a href="mailto:tharinduxn@gmail.com">Email</a> · <a href="https://linkedin.com/in/tharinduxn">LinkedIn</a> · <a href="https://github.com/tharinduxn">GitHub</a>
 </p>
