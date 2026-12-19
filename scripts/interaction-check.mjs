@@ -17,7 +17,7 @@ try {
   await expect(page.locator("#main-content")).toBeFocused();
   await page.getByRole("button", { name: "Copy email address" }).click();
   await expect(page.getByRole("status")).toHaveText("Email copied to clipboard.");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("tharinduxn@gmail.com");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("tharinduxn@yahoo.com");
   await page.evaluate(() => {
     Object.defineProperty(navigator.clipboard, "writeText", {
       value: () => Promise.reject(new Error("Denied")),
@@ -28,27 +28,37 @@ try {
   await expect(page.getByRole("status")).toContainText("Couldn’t copy.");
   await expect(page.locator(".contact-email > a")).toHaveAttribute(
     "href",
-    "mailto:tharinduxn@gmail.com",
+    "mailto:tharinduxn@yahoo.com",
   );
   const menu = page.locator(".mobile-menu");
   const toggle = menu.locator("summary");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(toggle).toHaveAccessibleName("Menu");
+  await expect(toggle).toHaveText("");
+  await expect(toggle).toHaveCSS("width", "48px");
+  await expect(toggle).toHaveCSS("height", "48px");
   await toggle.click();
   await expect(menu).toHaveAttribute("open", "");
+  await expect(menu.getByRole("link").first()).toHaveCSS("animation-name", "none");
   const mobileAxe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(mobileAxe.violations).toEqual([]);
+  await toggle.focus();
+  await page.keyboard.press("Tab");
+  await expect(menu.getByRole("link", { name: "About" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(menu).not.toHaveAttribute("open", "");
   await expect(toggle).toBeFocused();
   await toggle.press("Enter");
   await page
     .getByRole("navigation", { name: "Mobile navigation" })
-    .getByRole("link", { name: "02 About" })
+    .getByRole("link", { name: "About" })
     .click();
   await expect(menu).not.toHaveAttribute("open", "");
   await expect(page).toHaveURL(/#about$/);
   await expect(page.locator("#about")).toBeFocused();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await toggle.click();
   await page.setViewportSize({ width: 1024, height: 900 });
   await expect(menu).not.toHaveAttribute("open", "");

@@ -1,258 +1,436 @@
-/* Eclipse overture: warm light, orbital trails, and a circular aperture. */
+/* Keep the page usable before hydration, including when scripts are disabled. */
 .overture-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  pointer-events: none;
-  overflow: hidden;
-  perspective: 1400px;
-  visibility: hidden;
-}
-
-html.intro-playing .overture-stage {
-  visibility: visible;
-}
-
-html.intro-seen .overture-stage {
   display: none;
 }
 
-.overture-atmosphere {
-  --reveal-radius: -2px;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 50% 46%, #30221d 0%, #171614 45%, #10110f 80%);
-  mask-image: radial-gradient(
-    circle at 50% 50%,
-    transparent var(--reveal-radius),
-    #000 calc(var(--reveal-radius) + 2px)
-  );
-}
-
-.overture-eclipse {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: min(68vw, 680px);
-  aspect-ratio: 1;
-  height: auto;
-  max-height: 76vh;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, #171614 37%, transparent 66%),
-    conic-gradient(from 35deg, #281e18, #b56d46, #f0b78c, #57362b, #191816, #bd7956, #281e18);
-  box-shadow: 0 0 110px 30px #ce80531a;
-  filter: blur(28px);
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-.overture-eclipse::after {
-  content: "";
-  position: absolute;
-  inset: 14%;
-  border-radius: inherit;
-  background: #141512;
-}
-
-.overture-orbits {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: min(90vw, 1080px);
-  height: fit-content;
-  z-index: 2;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-.overture-orbits svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
-}
-
-.overture-orbit-track {
-  stroke: #f3cfaa;
-  stroke-opacity: 0.1;
-  stroke-width: 0.7;
-}
-
-.overture-orbit-trail {
-  stroke: #e9b88e;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-dasharray: 0.16 0.84;
-  stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 5px #e9b88e80);
-}
-
-.overture-orbit-trail-1 {
-  stroke: #f5e9d8;
-  stroke-dasharray: 0.08 0.92;
-}
-
-.overture-orbit-trail-2 {
-  stroke: #bc795c;
-  stroke-dasharray: 0.12 0.88;
-}
-
-.overture-note {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  z-index: 2;
-  color: #c9b5a0;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 10px;
-  line-height: 1.6;
-  letter-spacing: 0.2em;
-  text-align: center;
-  text-transform: uppercase;
-  opacity: 0;
-}
-
-.overture-note-top {
-  top: max(32px, 9vh);
-}
-
-.overture-note-bottom {
-  bottom: max(32px, 9vh);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.overture-spark {
-  color: #ebbc91;
-  font-family: serif;
-  font-size: 30px;
-  line-height: 1;
-}
-
-/* Primary FLIP Portrait Card — starts centered, physically morphs into .portrait-image-wrap */
-.overture-flip-card {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  width: clamp(245px, 22vw, 320px);
-  aspect-ratio: 0.91;
-  transform: translate(-50%, -50%);
-  background: #0c1012;
-  border-radius: 4px;
-  overflow: hidden;
-  border: 1px solid rgba(246, 244, 238, 0.24);
-  box-shadow:
-    0 36px 100px rgba(0, 0, 0, 0.75),
-    0 0 0 1px rgba(229, 155, 134, 0.15);
-  z-index: 3;
-  will-change: left, top, width, height, transform, opacity;
-}
-
-.overture-flip-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  will-change: transform, filter;
-}
-
-.overture-flip-card .portrait-index {
-  position: absolute;
-  left: 20px;
-  bottom: 20px;
-  color: #deded8;
-  font-size: 8px;
-}
-
-.overture-flip-card .portrait-cross {
-  color: #e3e2d9;
-  position: absolute;
-  top: 12px;
-  right: 19px;
-  font-size: 22px;
-  font-weight: 300;
-}
-
-/* Dual-FLIP Signature Wordmark — matches .navigation .wordmark base metrics at scale(1) */
-.overture-signature {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(3.1);
-  transform-origin: left top;
-  display: inline-flex;
-  align-items: baseline;
-  min-height: 44px;
-  font-size: 29px;
-  font-weight: 650;
-  letter-spacing: -0.065em;
-  color: var(--dark-text);
-  text-shadow:
-    0 12px 34px rgba(0, 0, 0, 0.92),
-    0 2px 10px rgba(0, 0, 0, 0.85);
-  z-index: 5;
-  pointer-events: none;
-  will-change: left, top, transform, color, opacity;
-}
-
-.overture-char {
-  display: inline-block;
-  will-change: transform, opacity;
-}
-
-.overture-char-accent {
-  color: var(--dark-accent);
-  font-size: 35px;
-  will-change: color;
-}
-
-/* Hero line reveal masks */
 .hero-line-mask {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  padding-bottom: 0.13em;
+  margin-bottom: -0.13em;
 }
 
 .hero-line-inner {
   display: block;
-  will-change: transform;
 }
 
-@media (max-width: 600px) {
-  .overture-eclipse {
-    width: 90vw;
-    max-height: none;
-    filter: blur(20px);
+@media (prefers-reduced-motion: no-preference) {
+  html.intro-playing {
+    --intro-size: min(14vw, 20svh, 186px);
+    --intro-horizon: 52dvh;
+    --intro-sun-offset: calc(1.83 * var(--intro-size));
+    --intro-sun-x: calc(50% + var(--intro-sun-offset));
+    --intro-sun-y: calc(var(--intro-horizon) - 0.19 * var(--intro-size));
+    --intro-dawn: 1450ms;
+    --intro-sweep: intro-sweep 820ms cubic-bezier(0.56, 0, 0.27, 1) both;
+    --intro-ink: calc(var(--intro-dawn) + 460ms);
+    --intro-enter: calc(var(--intro-dawn) + 850ms);
+    --intro-duration: 4250ms;
+    --intro-settle: calc(var(--intro-duration) - var(--intro-enter));
   }
-  .overture-orbits {
-    width: 140vw;
-    left: -20vw;
-    right: auto;
+
+  html.intro-playing .creative-cursor {
+    animation: intro-unveil 180ms linear var(--intro-enter) reverse backwards;
   }
-  .overture-note {
-    font-size: 8px;
-    letter-spacing: 0.16em;
+
+  html.intro-playing .overture-stage {
+    --sea: #111310;
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    user-select: none;
+    touch-action: manipulation;
+    color: var(--paper);
+    background: linear-gradient(#111310, #211c1a 38%, #59362a 52%, #211e19 52%, var(--sea) 74%);
+    /* Release the page as soon as the paper covers the scene. */
+    animation: intro-stage var(--intro-settle) var(--intro-enter) forwards;
   }
-  .overture-signature {
-    font-size: 26px;
-    transform: translate(-50%, -50%) scale(1.95);
+
+  .overture-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, #db7447, #ffb778 70%, #ffdfac);
+    animation: var(--intro-sweep) calc(var(--intro-dawn) - 7ms);
   }
-  .overture-flip-card {
-    width: 176px;
+
+  /* The home link itself travels. Its resting position stays in normal navbar layout. */
+  html.intro-playing .navigation {
+    z-index: 121;
+    overflow-x: clip;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: none;
+    animation: intro-bar 400ms ease-out var(--intro-enter) backwards;
+  }
+
+  html.intro-playing .nav-inner {
+    container-type: size;
+    isolation: isolate;
+  }
+
+  /* The expanding disc and the name share an isolated blending layer. */
+  html.intro-playing .nav-inner::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    width: 100vw;
+    height: 100dvh;
+    pointer-events: none;
+    background: var(--paper);
+    animation:
+      var(--intro-sweep) var(--intro-dawn),
+      intro-unveil 420ms ease-in-out var(--intro-enter) forwards;
+  }
+
+  html.intro-playing .wordmark {
+    --intro-x: calc(50cqw - 50% - var(--intro-size) * 0.14);
+    --intro-y: calc(var(--intro-horizon) - 50cqh - var(--intro-size) * 0.56);
+    /* Convert the responsive title size to a unitless scale at the link's font size. */
+    --intro-zoom: tan(atan2(var(--intro-size), 1em));
+    animation:
+      intro-dock 1480ms cubic-bezier(0.61, 0, 0.21, 1) calc(var(--intro-dawn) + 130ms) backwards,
+      intro-align 1620ms cubic-bezier(0.58, 0, 0.21, 1) calc(var(--intro-dawn) + 180ms) backwards,
+      intro-ink var(--intro-ink) linear backwards;
+  }
+
+  html.intro-playing .wordmark-name {
+    clip-path: inset(0 -0.04em 24%);
+  }
+
+  html.intro-playing .wordmark-name span {
+    animation: intro-letter 960ms var(--ease-expo) calc(40ms + var(--letter) * 64ms) backwards;
+  }
+
+  html.intro-playing .wordmark .accent {
+    transform-origin: 50% 66%;
+    animation: intro-period 320ms var(--ease-expo) calc(var(--intro-ink) - 320ms) backwards;
+  }
+
+  .overture-horizon {
+    position: absolute;
+    top: var(--intro-horizon);
+    left: var(--intro-sun-x);
+    width: 0;
+    height: 0;
+    font-size: var(--intro-size);
+  }
+
+  .overture-horizon::after {
+    content: "";
+    top: 0;
+    position: absolute;
+    left: calc(-1 * var(--intro-sun-offset));
+    translate: -50% 0;
+    width: 100vw;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #ffbd8177, #ffdbab, transparent);
+  }
+
+  .overture-light {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    translate: 50% 0;
+    width: max(78vw, 6em);
+    height: min(100svh, 4.5em);
+    background: radial-gradient(
+      ellipse 50% 70% at 50% 100%,
+      #ffae62,
+      #cb5934 15%,
+      #763623aa 40%,
+      transparent 85%
+    );
+    transform-origin: bottom;
+    animation: intro-dawn 1580ms ease-out both;
+  }
+
+  .overture-light::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    width: 100%;
+    height: 40%;
+    background: radial-gradient(ellipse at 50% 0, #eb8348aa, #a3472a55 28%, transparent 68%);
+  }
+
+  .overture-coast {
+    position: absolute;
+    bottom: 0;
+    left: calc(-1 * var(--intro-sun-offset));
+    translate: -50% 0;
+    width: 100vw;
+    max-width: none;
+    height: min(9vw, 14svh);
+  }
+
+  .overture-sun {
+    position: absolute;
+    bottom: 0;
+    translate: -50% 0;
+    width: 0.38em;
     aspect-ratio: 1;
+    overflow: hidden;
   }
-  .overture-flip-card .portrait-index,
-  .overture-flip-card .portrait-cross {
-    display: none;
+
+  .overture-sun::before {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(#fff4cb, #ffad60);
+    animation: intro-sun 1240ms cubic-bezier(0.2, 0.75, 0.3, 1) 170ms both;
+  }
+
+  .overture-birds {
+    position: absolute;
+    right: -0.32em;
+    bottom: 0.55em;
+    width: 0.48em;
+    color: #ffdfba;
+    overflow: visible;
+    animation: intro-flight 1650ms ease-out 100ms both;
+  }
+
+  .overture-birds path {
+    transform-origin: 21px 14px;
+    animation: intro-wing 880ms ease-in-out 2;
+  }
+
+  .overture-birds path:last-child {
+    --downstroke: 36deg;
+  }
+
+  .overture-birds g:nth-child(2) path {
+    animation-delay: 140ms;
+  }
+
+  .overture-birds g:nth-child(3) path {
+    animation-delay: 290ms;
+  }
+
+  .overture-water {
+    position: absolute;
+    right: 0;
+    top: 1px;
+    translate: 50% 0;
+    width: 1.1em;
+    color: #ffd399;
+    transform-origin: top;
+    animation: intro-reflection 1220ms ease-out 200ms backwards;
+  }
+
+  .overture-water path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: intro-ripple 1050ms ease-in-out 2;
+  }
+
+  .overture-water path:nth-child(2) {
+    opacity: 0.7;
+    animation-delay: -240ms;
+  }
+
+  .overture-water path:nth-child(3) {
+    opacity: 0.43;
+    animation-delay: -470ms;
+  }
+
+  .overture-water path:nth-child(4) {
+    opacity: 0.23;
+    animation-delay: -710ms;
+  }
+
+  html.intro-playing .hero-line-inner {
+    animation: intro-rise 820ms var(--ease-expo) var(--intro-enter) backwards;
+  }
+
+  html.intro-playing .hero-line-mask:nth-child(2) .hero-line-inner {
+    animation-delay: calc(var(--intro-enter) + 85ms);
+  }
+
+  html.intro-playing .hero-line-mask:nth-child(3) .hero-line-inner {
+    animation-delay: calc(var(--intro-enter) + 170ms);
+  }
+
+  html.intro-playing :is(.hero-intro, .hero-description) {
+    animation: intro-appear 860ms var(--ease-expo) var(--intro-enter) backwards;
+  }
+
+  /* Leave the image transform to the scroll animation. */
+  html.intro-playing .hero-portrait {
+    animation:
+      intro-appear 860ms var(--ease-expo) var(--intro-enter) backwards,
+      intro-settle var(--intro-settle) cubic-bezier(0.22, 0.75, 0.28, 1) var(--intro-enter)
+        backwards;
+  }
+
+  html.intro-playing .hero-intro {
+    animation-delay: calc(var(--intro-enter) + 200ms);
+  }
+
+  html.intro-playing :is(.desktop-nav > a, .nav-contact, .mobile-menu) {
+    animation: intro-appear 610ms var(--ease-expo)
+      calc(var(--intro-enter) + 300ms + var(--link-index, 5) * 55ms) backwards;
+  }
+
+  @media (width < 768px) {
+    html.intro-playing {
+      --intro-size: min(18vw, 20svh);
+    }
+
+    .overture-coast {
+      width: 125vw;
+    }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .overture-stage {
-    display: none;
+@keyframes intro-rise {
+  from {
+    transform: translateY(115%) rotate(1.5deg);
+  }
+}
+
+@keyframes intro-dawn {
+  from {
+    transform: scale(0.65, 0.4);
+    opacity: 0.22;
+  }
+}
+
+@keyframes intro-sun {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(6%);
+  }
+}
+
+@keyframes intro-flight {
+  from {
+    transform: translate(0.56em, 0.22em) scale(0.76);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-0.12em, -0.08em);
+  }
+}
+
+@keyframes intro-wing {
+  32% {
+    transform: rotate(var(--downstroke, -32deg));
+  }
+  70% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes intro-reflection {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-ripple {
+  30% {
+    transform: translateX(5%) scaleX(0.84);
+  }
+  75% {
+    transform: translateX(-4%) scaleX(1.06);
+  }
+}
+
+@keyframes intro-stage {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes intro-settle {
+  from {
+    scale: 0.955;
+  }
+}
+
+@keyframes intro-bar {
+  from {
+    background-color: transparent;
+    border-color: transparent;
+    pointer-events: none;
+  }
+}
+
+@keyframes intro-letter {
+  from {
+    transform: translateY(70%) rotate(4deg);
+  }
+}
+
+@keyframes intro-sweep {
+  from {
+    clip-path: circle(0 at var(--intro-sun-x) var(--intro-sun-y));
+  }
+  to {
+    clip-path: circle(110vmax at var(--intro-sun-x) var(--intro-sun-y));
+  }
+}
+
+@keyframes intro-unveil {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes intro-dock {
+  from {
+    transform: translateY(var(--intro-y)) scale(var(--intro-zoom));
+  }
+}
+
+@keyframes intro-align {
+  from {
+    translate: var(--intro-x) 0;
+  }
+}
+
+/* While the paper passes underneath, difference blending inverts the lettering.
+   End on the complements of --ink and --accent so removing the blend is seamless. */
+@keyframes intro-ink {
+  0%,
+  70% {
+    mix-blend-mode: difference;
+    color: var(--paper);
+  }
+  100% {
+    mix-blend-mode: difference;
+    color: #d8d5d2;
+  }
+}
+
+@keyframes intro-period {
+  from {
+    color: #58b6c6;
+    opacity: 0;
+    transform: translate(0.16em, 0.04em) scale(1.65);
+  }
+  to {
+    color: #58b6c6;
+  }
+}
+
+@keyframes intro-appear {
+  from {
+    opacity: 0;
+    translate: 0 24px;
   }
 }

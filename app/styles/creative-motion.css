@@ -1,0 +1,333 @@
+/* ==========================================================================
+   Creative Motion Suite:
+   1. Slot-Machine Text Roll Links & Liquid-Fill Magnetic Buttons
+   2. Custom Contextual Cursor with Velocity Physics
+   3. Hero 3D Portrait Spotlight Lens
+   4. Griflan Dual-Frame Project Card Hover Zoom-Out
+   5. Contact Convergence
+   6. Dual-Roll Arrow Micro-Interaction
+   7. Cross-Document View Transitions
+   ========================================================================== */
+
+/* 1. Dual-Layer Slot-Roll Links & Liquid-Fill Buttons */
+.slot-roll {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.slot-roll-primary,
+.slot-roll-clone {
+  grid-area: 1 / 1;
+  display: inline-block;
+  transition:
+    transform 0.46s var(--ease-expo),
+    color 0.3s var(--ease-out);
+}
+
+.slot-roll-clone {
+  transform: translateY(112%);
+  color: var(--accent);
+}
+
+.button-dark .slot-roll-clone {
+  color: var(--paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button):is([data-press], :where(html:not([data-touch])) :hover) .slot-roll-primary {
+    transform: translateY(-112%);
+  }
+  :is(a, button):is([data-press], :where(html:not([data-touch])) :hover) .slot-roll-clone {
+    transform: translateY(0%);
+  }
+}
+
+.button-dark {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.button-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 0.45s var(--ease-expo);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button-dark:is([data-press], :where(html:not([data-touch])) :hover)::before {
+    transform: scaleY(1);
+    transform-origin: top center;
+  }
+}
+
+/* 2. Custom Contextual Cursor (desktop fine-pointer only) */
+.creative-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--paper);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0);
+  transition:
+    width 0.36s var(--ease-expo),
+    height 0.36s var(--ease-expo),
+    margin 0.36s var(--ease-expo),
+    background 0.28s var(--ease-out),
+    border-color 0.28s var(--ease-out),
+    opacity 0.25s var(--ease-out);
+  border: 1px solid transparent;
+  will-change: transform;
+}
+
+.creative-cursor[data-visible="true"] {
+  opacity: 1;
+}
+
+.creative-cursor[data-pressed="true"] {
+  scale: 0.85;
+}
+
+.creative-cursor-label {
+  font-size: 9px;
+  letter-spacing: 0.11em;
+  color: var(--paper);
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.22s var(--ease-out),
+    transform 0.32s var(--ease-expo);
+}
+
+.creative-cursor[data-mode="link"] {
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  margin-top: -16px;
+  background: rgba(158, 62, 40, 0.1);
+  border-color: var(--accent);
+}
+
+.creative-cursor[data-mode="ring"] {
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  background: transparent;
+  border-color: var(--paper);
+  mix-blend-mode: difference;
+}
+
+.creative-cursor[data-mode="label"] {
+  width: 94px;
+  height: 94px;
+  margin-left: -47px;
+  margin-top: -47px;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 16px 38px rgba(30, 31, 28, 0.25);
+}
+
+.creative-cursor[data-mode="drag"] {
+  width: 66px;
+  height: 66px;
+  margin-left: -33px;
+  margin-top: -33px;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.creative-cursor[data-mode="label"] .creative-cursor-label,
+.creative-cursor[data-mode="drag"] .creative-cursor-label {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .creative-cursor {
+    display: none;
+  }
+}
+
+/* 3. Hero 3D Portrait Radial Spotlight Lens */
+.portrait-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    min(220px, 30vw) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(229, 155, 134, 0.34),
+    rgba(246, 244, 238, 0.08) 45%,
+    transparent 75%
+  );
+  mix-blend-mode: screen;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-image-wrap:is([data-lit="true"], [data-press]) .portrait-spotlight {
+    opacity: 1;
+  }
+}
+
+/* 4. Warm Gallery-Mat Hover Framing on Selected Work */
+@media (prefers-reduced-motion: no-preference) {
+  .project-preview .project-visual {
+    transition:
+      transform 0.65s var(--ease-expo),
+      border-radius 0.65s var(--ease-expo),
+      box-shadow 0.65s var(--ease-expo);
+  }
+  .project-preview:is(.in-focus, :has([data-press]), :where(html:not([data-touch])) :hover)
+    .project-visual {
+    transform: scale(0.955);
+    border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(30, 31, 28, 0.16);
+  }
+  .has-creative-cursor:not([data-touch]) .project-preview-link:hover .project-open {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* 5. Contact Opposing Line Convergence */
+.contact-line-1,
+.contact-line-2 {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.contact-line-1 {
+  color: var(--ink);
+}
+
+.contact-line-2 {
+  color: var(--muted);
+}
+
+/* 6. Dual-Roll Arrow Micro-Interaction */
+@keyframes arrow-roll-ur {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(6px, -6px);
+    opacity: 0;
+  }
+  50% {
+    transform: translate(-6px, 6px);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes arrow-roll-down {
+  0% {
+    transform: rotate(135deg) translate(0, 0);
+    opacity: 1;
+  }
+  45% {
+    transform: rotate(135deg) translate(6px, -6px);
+    opacity: 0;
+  }
+  50% {
+    transform: rotate(135deg) translate(-6px, 6px);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(135deg) translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button-dark:is([data-press], :where(html:not([data-touch])) :hover) .arrow--up-right,
+  .text-link:is([data-press], :where(html:not([data-touch])) :hover) .arrow--up-right {
+    animation: arrow-roll-ur 0.48s var(--ease-expo);
+  }
+  .button-dark:is([data-press], :where(html:not([data-touch])) :hover) .arrow--down {
+    animation: arrow-roll-down 0.48s var(--ease-expo);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-press]:is(
+    .button,
+    .text-link,
+    .mobile-menu summary,
+    .work-nav-btn,
+    .copy-button,
+    .contact-socials a
+  ) {
+    scale: 0.965;
+  }
+}
+
+/* 7. Cross-Document View Transitions */
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes vt-sink {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0.3;
+    transform: translateY(-3%) scale(0.96);
+  }
+}
+
+@keyframes vt-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(3%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) {
+    animation-duration: 0.65s;
+  }
+  ::view-transition-old(root) {
+    animation: 0.65s cubic-bezier(0.7, 0, 0.25, 1) both vt-sink;
+  }
+  ::view-transition-new(root) {
+    animation: 0.65s cubic-bezier(0.16, 1, 0.3, 1) both vt-rise;
+  }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 300ms;
+  }
+}

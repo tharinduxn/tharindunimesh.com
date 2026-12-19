@@ -25,32 +25,32 @@
 
 ## The experience
 
-This is my space on the web: a collection of web and mobile projects, the decisions behind them, and the path I’m taking as a developer and product builder in Sri Lanka.
+This portfolio brings together my web and mobile projects, the decisions behind them, and my path as a developer and product builder.
 
-The visual language pairs warm ivory surfaces with charcoal type and terracotta accents. Large editorial headings give the work room to breathe; a darker, cinematic introduction brings a different energy to the first visit.
+The visual language pairs warm ivory surfaces with charcoal type and terracotta accents. Large editorial headings give the work room to breathe. The coastal illustration in the footer echoes the sunrise that opens the site.
 
 ![Desktop preview of Tharindu Nimesh’s portfolio, showing the editorial hero and portrait](docs/images/portfolio-preview.png)
 
-- **A personal entrance.** An eclipse glow and orbital light trails frame my portrait and name, then move them into the hero and navigation.
-- **One introduction per tab session.** The intro appears before the page on a first visit and skips subsequent refreshes in that tab.
+- **A personal entrance.** My name rises above the horizon. As sunlight spreads across the page, the same lettering glides into the top-left corner and becomes the home link.
+- **One introduction per tab session.** Tap, scroll, or press a key to skip the intro. Refreshes, links to specific sections, and reduced-motion visits go straight to the page.
 - **Stories behind the projects.** Dedicated case studies cover the problem, goal, process, solution, and outcome for Everlife Weddings, Go Surf Sri Lanka, and Internly.
 - **A complete personal story.** About, expertise, approach, and journey sections connect the projects to the person building them.
 - **Motion with room to breathe.** Section reveals, image movement, and desktop scrolling are paired with reduced-motion support and native touch scrolling.
-- **A direct way to connect.** Email, copy-to-clipboard, GitHub, and LinkedIn keep the next step simple.
+- **A direct way to connect.** A contact form sends messages through Resend. Visitors can also copy the email address or open their mail app.
 
 Core content and navigation remain available with JavaScript disabled. Internly’s authored device visual is labeled as an **interface study**; asset sources are recorded in [the asset notes](docs/ASSETS.md).
 
 ## Under the surface
 
-| Layer         | Built with                                                                    |
-| ------------- | ----------------------------------------------------------------------------- |
-| Application   | Next.js App Router, React, TypeScript                                         |
-| Visual system | Tailwind CSS, section stylesheets, Geist Sans and Geist Mono                  |
-| Animation     | GSAP for the intro and imagery; Framer Motion for reveals and route entrances |
-| Scrolling     | Lenis on supported desktop interactions, native scrolling on touch devices    |
-| Checks        | ESLint, Prettier, TypeScript, Playwright, axe, Lighthouse                     |
+| Layer         | Built with                                                                             |
+| ------------- | -------------------------------------------------------------------------------------- |
+| Application   | Next.js App Router, React, TypeScript                                                  |
+| Visual system | Tailwind CSS, section stylesheets, Geist Sans and Geist Mono                           |
+| Animation     | CSS for the intro, GSAP for imagery, Web Animations API for reveals and page entrances |
+| Scrolling     | Lenis on supported desktop interactions, native scrolling on touch devices             |
+| Checks        | ESLint, Prettier, TypeScript, Playwright, axe, Lighthouse                              |
 
-The portfolio runs without environment variables, API keys, a database, or a contact-service backend. The contact action opens an email client.
+The portfolio runs without a database. The contact form needs a server-side Resend key for email delivery.
 
 ## Run locally
 
@@ -71,6 +71,24 @@ For a production build:
 pnpm build
 pnpm start
 ```
+
+## Contact email
+
+Copy [`.env.example`](.env.example) to `.env.local` if the file doesn't exist. Set the same variables on your host and restart the app after changing them.
+
+- Set `RESEND_API_KEY` to a Resend sending key. Keep it private and server-side.
+- Set `RESEND_FROM_EMAIL` to a bare sender address on your [verified domain](https://resend.com/domains). The [Resend test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) can only send to the email address on your Resend account.
+- Set `CONTACT_TO_EMAIL` to your inbox. It defaults to the public portfolio address.
+
+The [server action](app/contact-action.ts) sends one [HTML and plain-text notification](lib/contact-email.ts) to that inbox. Replying goes to the visitor. Without a key, visitors can still use the direct email link.
+
+### Contact form spam protection
+
+1. Create a [Cloudflare Turnstile widget](https://dash.cloudflare.com/?to=/:account/turnstile) in **Managed** mode. Allow only the hostnames that serve the portfolio. Use a separate widget for local development.
+2. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to the public site key and `TURNSTILE_SECRET_KEY` to its private secret in the hosting environment. Keep the secret server-side. Rebuild and redeploy whenever the public key changes.
+3. Submit a test message on your domain. Check the inbox and Resend delivery log. The form loads Turnstile on focus and displays a challenge only when needed. The server checks the result, hostname and action before sending.
+
+Both keys blank disables Turnstile. Setting only one key blocks submissions. The hidden spam trap, validation and ten-minute limits still apply without Turnstile. Each server process allows three attempts per email address, six per Vercel client IP and twenty in total. For multiple instances, add a shared rate limit for contact POST requests on your host. These controls cover the form only. The public email address remains visible.
 
 ## Make it yours
 
@@ -103,6 +121,7 @@ Run browser checks with a local server running. They use an installed Chrome bro
 | `pnpm format:check`      | Check formatting                                                  |
 | `pnpm format`            | Format maintained source and documentation                        |
 | `pnpm test:browser`      | Check responsive layouts, images, anchors, and accessibility      |
+| `pnpm test:contact`      | Test the production build with simulated Resend responses         |
 | `pnpm test:interactions` | Check keyboard navigation, menus, and clipboard feedback          |
 | `pnpm test:motion`       | Check motion behavior, navigation, and content without JavaScript |
 | `pnpm audit:lighthouse`  | Generate local performance and accessibility reports              |
@@ -122,6 +141,6 @@ Found a rough edge or have a thoughtful suggestion? [Open an issue](https://gith
 ---
 
 <p align="center">
-  Built with care by <a href="https://github.com/tharinduxn"><strong>Tharindu Nimesh</strong></a> · Matara, Sri Lanka<br />
+  Built with care by <a href="https://github.com/tharinduxn"><strong>Tharindu Nimesh</strong></a><br />
   <a href="mailto:tharinduxn@gmail.com">Email</a> · <a href="https://linkedin.com/in/tharinduxn">LinkedIn</a> · <a href="https://github.com/tharinduxn">GitHub</a>
 </p>

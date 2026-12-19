@@ -1,26 +1,35 @@
 import Lenis from "lenis";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-/** Desktop wheel smoothing. Native touch, anchors, and keyboard navigation stay available. */
+gsap.registerPlugin(ScrollTrigger);
+
+/** Desktop wheel smoothing synced directly with GSAP ticker & ScrollTrigger. */
 export function startScrollMotion() {
   const lenis = new Lenis({
-    lerp: 0.18,
+    lerp: 0.105,
+    wheelMultiplier: 0.96,
     syncTouch: false,
     anchors: false,
     stopInertiaOnNavigate: true,
   });
-  let frame = 0;
-  const tick = (time: number) => {
-    frame = 0;
-    lenis.raf(time);
-    if (lenis.isScrolling === "smooth") frame = requestAnimationFrame(tick);
+
+  const onScroll = () => {
+    ScrollTrigger.update();
   };
-  // No idle animation loop: wake only in response to a wheel gesture.
-  const wake = () => {
-    if (!frame) frame = requestAnimationFrame(tick);
+
+  lenis.on("scroll", onScroll);
+
+  const tickerFn = (time: number) => {
+    lenis.raf(time * 1000);
   };
-  lenis.on("virtual-scroll", wake);
+
+  gsap.ticker.add(tickerFn);
+  gsap.ticker.lagSmoothing(0);
+
   return () => {
-    cancelAnimationFrame(frame);
+    lenis.off("scroll", onScroll);
+    gsap.ticker.remove(tickerFn);
     lenis.destroy();
   };
 }

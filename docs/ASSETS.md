@@ -13,5 +13,5 @@ Project descriptions and résumé dates live in the source components and `lib/p
 
 ## README visuals
 
-- `docs/images/readme-cover.svg`: original vector artwork using the portfolio’s charcoal, ivory, terracotta, and orbital intro motifs. Contains no third-party illustration or embedded font.
-- `docs/images/portfolio-preview.png`: an actual 1440 × 900 capture of the local portfolio homepage after the intro completed, captured on 21 October 2026.
+- `docs/images/readme-cover.svg`: original vector artwork using the portfolio’s charcoal, ivory, terracotta, and orbital motifs. Contains no third-party illustration or embedded font.
+- `docs/images/portfolio-preview.png`: an actual 1440 × 900 capture of the local portfolio homepage after the intro completed, captured on 17 December 2026.

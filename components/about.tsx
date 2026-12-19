@@ -3,7 +3,7 @@ export function About() {
     <section id="about" className="about-section" aria-labelledby="about-heading">
       <div className="container section">
         <div className="section-label eyebrow">The thinking behind the making</div>
-        <div className="about-grid" data-reveal>
+        <div className="about-grid">
           <h2 className="section-heading" id="about-heading">
             Good software
             <br />
@@ -16,35 +16,16 @@ export function About() {
             </span>
           </h2>
           <div className="about-copy">
-            <p className="about-lead">
-              I’m Tharindu, a developer based in Matara, Sri Lanka. I care about the space where a
-              useful idea becomes something people can actually use.
+            <p className="about-lead" data-scrub-words>
+              I’m Tharindu, a developer based in Homagama, Sri Lanka. I enjoy building websites
+              and mobile apps that make everyday tasks a little easier.
             </p>
-            <p>
-              That means thinking beyond the screen. What is someone trying to do? Where does the
-              experience get in their way? How can the engineering make it feel simpler?
+            <p data-reveal>
+              I start by asking what someone needs to do and what gets in their way. Studying
+              Management Information Systems at NSBM helps me see how the software fits into their
+              work.
             </p>
-            <p>
-              I work across web and mobile, connecting React, Next.js, and Flutter with a product
-              mindset. Studying Management Information Systems at NSBM adds another lens:
-              understanding the people and processes behind the technology.
-            </p>
-            <div className="about-signature">
-              <span className="signature-mark" aria-hidden="true">
-                tn.
-              </span>
-              <div>
-                Tharindu Nimesh
-                <span className="eyebrow">Curious by nature. Builder by practice.</span>
-              </div>
-            </div>
           </div>
-        </div>
-        <div className="about-principles">
-          <span className="eyebrow">A few things I build by</span>
-          <p>Clarity over complexity.</p>
-          <p>Details that serve a purpose.</p>
-          <p>Care, all the way through.</p>
         </div>
       </div>
     </section>
