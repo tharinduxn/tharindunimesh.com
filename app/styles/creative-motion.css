@@ -101,6 +101,12 @@
   opacity: 1;
 }
 
+/* Keep the native text caret unobstructed, including during drag selection. */
+body:has(.contact-form label:is(:hover, :active), .contact-check:hover) .creative-cursor {
+  visibility: hidden;
+  opacity: 0;
+}
+
 .creative-cursor[data-pressed="true"] {
   scale: 0.85;
 }
