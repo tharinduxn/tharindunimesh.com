@@ -223,9 +223,8 @@
   font-size: 10px;
 }
 
-.footer-motto {
-  color: var(--dark-muted);
-  font-weight: 400;
+.footer-bottom {
+  grid-template-columns: 1fr auto;
 }
 
 .footer-socials {
@@ -265,10 +264,6 @@
 
   .footer-top {
     padding-bottom: 10px;
-  }
-
-  .footer-motto {
-    display: none;
   }
 }
 

@@ -17,8 +17,8 @@ export function About() {
           </h2>
           <div className="about-copy">
             <p className="about-lead" data-scrub-words>
-              I’m Tharindu, a developer based in Matara, Sri Lanka. I build web and mobile products
-              with React, Next.js, and Flutter.
+              I’m Tharindu, a developer based in Homagama, Sri Lanka. I enjoy building websites
+              and mobile apps that make everyday tasks a little easier.
             </p>
             <p data-reveal>
               I start by asking what someone needs to do and what gets in their way. Studying

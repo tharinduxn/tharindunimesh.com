@@ -97,7 +97,6 @@ export function Footer() {
 
       <div className="footer-bottom container">
         <span className="eyebrow">© 2026 Tharindu Nimesh</span>
-        <span className="footer-motto">Built for people. Shaped to last.</span>
         <ul className="footer-socials" aria-label="Social links">
           {socialLinks.map((item) => (
             <li key={item.label}>
