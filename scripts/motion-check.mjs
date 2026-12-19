@@ -36,11 +36,28 @@ try {
   expect((await portraitImage.boundingBox()).width).toBeCloseTo(firstWidth, 0);
   await expect(page.locator("html")).toHaveClass(/intro-seen/);
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
+  const desktopNav = page.getByRole("navigation", { name: "Main navigation" });
+  const workLinkDesktop = desktopNav.getByRole("link", { name: "Work" });
+  await workLinkDesktop.hover();
+  await expect(desktopNav).toHaveAttribute("data-highlight", "");
+  await expect
+    .poll(() =>
+      workLinkDesktop.evaluate((link) => {
+        const pill = getComputedStyle(link.parentElement, "::before");
+        return Math.abs(new DOMMatrix(pill.transform).m41 - link.offsetLeft);
+      }),
+    )
+    .toBeLessThan(1);
+  await page.mouse.move(200, 300);
+  await expect(desktopNav).not.toHaveAttribute("data-highlight", "");
   await page.mouse.wheel(0, 120);
   await expect(page.locator("html")).toHaveClass(/lenis/);
   await page.mouse.wheel(0, 350);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(120);
   await expect(page.locator("html")).not.toHaveClass(/lenis-smooth/);
+  await expect(desktopNav).not.toBeInViewport();
+  await page.evaluate(() => window.scrollBy({ top: -20, behavior: "instant" }));
+  await expect(desktopNav).toBeInViewport({ ratio: 1 });
   await page.evaluate(() => {
     document.documentElement.style.scrollBehavior = "auto";
     const top = document.querySelector("#expertise").getBoundingClientRect().top;

@@ -19,9 +19,14 @@ export function IntroLoader() {
         </svg>
         <div className="overture-sun" />
         <svg className="overture-birds" viewBox="0 0 120 64" fill="currentColor">
-          <path d="M1 13Q13 11 21 18Q27 8 42 6Q28 12 22 23Q14 15 1 13Z" />
-          <path d="M52 39Q63 35 70 40Q77 31 88 32Q77 35 71 44Q64 38 52 39Z" />
-          <path d="M91 16Q98 12 104 16Q109 9 119 10Q109 13 105 19Q99 15 91 16Z" />
+          {["translate(1 6)", "translate(51 30) scale(.85)", "translate(91 10) scale(.64)"].map(
+            (position) => (
+              <g key={position} transform={position}>
+                <path d="M21 17Q13 9 0 7Q12 5 21 12Z" />
+                <path d="M20 12Q26 2 41 0Q27 6 21 17Z" />
+              </g>
+            ),
+          )}
         </svg>
         <svg className="overture-water" viewBox="0 0 320 180" fill="currentColor">
           <path d="M105 2H216L205 4 223 6 139 7 148 5 99 4ZM74 10 206 9 168 12ZM126 14 254 13 173 16 104 16ZM116 19 186 19 204 21 90 22Z" />
@@ -30,7 +35,6 @@ export function IntroLoader() {
           <path d="M80 95 211 91 173 97ZM113 110 246 105 155 112ZM20 127 128 124 179 128ZM156 140 296 136 202 143ZM67 164 214 160 139 166Z" />
         </svg>
       </div>
-      <div className="overture-progress" />
     </div>
   );
 }

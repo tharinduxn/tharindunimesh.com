@@ -51,8 +51,8 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(120deg, #a74025, #ec8c52 70%, #ffce8b);
-    animation: var(--intro-sweep) calc(var(--intro-dawn) - 16ms);
+    background: linear-gradient(120deg, #db7447, #ffb778 70%, #ffdfac);
+    animation: var(--intro-sweep) calc(var(--intro-dawn) - 7ms);
   }
 
   /* The home link itself travels. Its resting position stays in normal navbar layout. */
@@ -102,7 +102,7 @@
   }
 
   html.intro-playing .wordmark-name span {
-    animation: intro-letter 900ms var(--ease-expo) calc(40ms + var(--letter) * 72ms) backwards;
+    animation: intro-letter 960ms var(--ease-expo) calc(40ms + var(--letter) * 64ms) backwards;
   }
 
   html.intro-playing .wordmark .accent {
@@ -191,7 +191,25 @@
     bottom: 0.55em;
     width: 0.48em;
     color: #ffdfba;
-    animation: intro-flight 2250ms ease-out 220ms both;
+    overflow: visible;
+    animation: intro-flight 1650ms ease-out 100ms both;
+  }
+
+  .overture-birds path {
+    transform-origin: 21px 14px;
+    animation: intro-wing 880ms ease-in-out 2;
+  }
+
+  .overture-birds path:last-child {
+    --downstroke: 36deg;
+  }
+
+  .overture-birds g:nth-child(2) path {
+    animation-delay: 140ms;
+  }
+
+  .overture-birds g:nth-child(3) path {
+    animation-delay: 290ms;
   }
 
   .overture-water {
@@ -208,7 +226,7 @@
   .overture-water path {
     transform-box: fill-box;
     transform-origin: center;
-    animation: intro-ripple 800ms ease-in-out alternate 3;
+    animation: intro-ripple 1050ms ease-in-out 2;
   }
 
   .overture-water path:nth-child(2) {
@@ -223,25 +241,7 @@
 
   .overture-water path:nth-child(4) {
     opacity: 0.23;
-  }
-
-  .overture-progress {
-    position: absolute;
-    bottom: max(8svh, 24px);
-    left: 50%;
-    translate: -50% 0;
-    width: clamp(96px, 11vw, 150px);
-    height: 1px;
-    background: #ffffff30;
-  }
-
-  .overture-progress::before {
-    content: "";
-    display: block;
-    height: 100%;
-    transform-origin: left;
-    background: #ffcf9d;
-    animation: intro-progress var(--intro-dawn) ease-in-out both;
+    animation-delay: -710ms;
   }
 
   html.intro-playing .hero-line-inner {
@@ -312,8 +312,23 @@
 
 @keyframes intro-flight {
   from {
-    transform: translate(0.38em, 0.16em);
+    transform: translate(0.56em, 0.22em) scale(0.76);
     opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-0.12em, -0.08em);
+  }
+}
+
+@keyframes intro-wing {
+  32% {
+    transform: rotate(var(--downstroke, -32deg));
+  }
+  70% {
+    transform: rotate(0deg);
   }
 }
 
@@ -325,14 +340,11 @@
 }
 
 @keyframes intro-ripple {
-  to {
-    transform: translateX(4%) scaleX(0.85);
+  30% {
+    transform: translateX(5%) scaleX(0.84);
   }
-}
-
-@keyframes intro-progress {
-  from {
-    transform: scaleX(0);
+  75% {
+    transform: translateX(-4%) scaleX(1.06);
   }
 }
 
@@ -359,7 +371,7 @@
 
 @keyframes intro-letter {
   from {
-    transform: translateY(65%) rotate(8deg);
+    transform: translateY(70%) rotate(4deg);
   }
 }
 

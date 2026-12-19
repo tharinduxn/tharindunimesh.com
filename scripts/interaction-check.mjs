@@ -17,7 +17,7 @@ try {
   await expect(page.locator("#main-content")).toBeFocused();
   await page.getByRole("button", { name: "Copy email address" }).click();
   await expect(page.getByRole("status")).toHaveText("Email copied to clipboard.");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("tharinduxn@gmail.com");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("tharinduxn@yahoo.com");
   await page.evaluate(() => {
     Object.defineProperty(navigator.clipboard, "writeText", {
       value: () => Promise.reject(new Error("Denied")),
@@ -28,7 +28,7 @@ try {
   await expect(page.getByRole("status")).toContainText("Couldn’t copy.");
   await expect(page.locator(".contact-email > a")).toHaveAttribute(
     "href",
-    "mailto:tharinduxn@gmail.com",
+    "mailto:tharinduxn@yahoo.com",
   );
   const menu = page.locator(".mobile-menu");
   const toggle = menu.locator("summary");

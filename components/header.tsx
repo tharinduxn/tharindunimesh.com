@@ -15,37 +15,42 @@ const links = [
 export function Header({ home = false }: { home?: boolean }) {
   const menu = useRef<HTMLDetailsElement>(null);
   const [active, setActive] = useState("");
+  const [preview, setPreview] = useState<number | null>(null);
+  const highlighted = preview ?? links.findIndex((link) => link.id === active);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    let lastScrollY = window.scrollY;
-    let ticking = false;
+    let lastScrollY = Math.max(0, window.scrollY);
+    let travel = 0;
+    let frame = 0;
 
     const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(() => {
-        ticking = false;
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
         const currentY = Math.max(0, window.scrollY);
         const delta = currentY - lastScrollY;
+        lastScrollY = currentY;
 
         setScrolled(currentY > 16);
 
-        if (menu.current?.open || currentY <= 64) {
+        // Ignore small reversals, but bring the bar back promptly on an upward swipe.
+        travel = travel * delta < 0 ? delta : travel + delta;
+        if (menu.current?.open || currentY <= 80 || travel <= -10) {
           setHidden(false);
-        } else if (Math.abs(delta) < 12) {
-          return;
-        } else {
-          setHidden(delta > 0);
+          travel = 0;
+        } else if (travel >= 36) {
+          setHidden(true);
+          setPreview(null);
+          travel = 0;
         }
-
-        lastScrollY = currentY;
       });
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (event.clientY <= 36) {
+      if (event.pointerType === "mouse" && event.clientY <= 36) {
+        travel = 0;
         setHidden(false);
       }
     };
@@ -66,8 +71,10 @@ export function Header({ home = false }: { home?: boolean }) {
     };
     const desktop = window.matchMedia("(min-width: 901px)");
     const resize = () => {
+      setPreview(null);
       if (desktop.matches && menu.current) menu.current.open = false;
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("keydown", close);
@@ -87,6 +94,7 @@ export function Header({ home = false }: { home?: boolean }) {
         .querySelectorAll("main > section[id]")
         .forEach((section) => observer.observe(section));
     return () => {
+      window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("keydown", close);
@@ -125,13 +133,24 @@ export function Header({ home = false }: { home?: boolean }) {
             <span className="accent">.</span>
           </Link>
         </div>
-        <nav className="desktop-nav" aria-label="Main navigation">
+        <nav
+          className="desktop-nav"
+          aria-label="Main navigation"
+          style={{ "--nav-index": Math.max(0, highlighted) } as CSSProperties}
+          data-highlight={highlighted >= 0 ? "" : undefined}
+          onPointerLeave={() => setPreview(null)}
+          onBlur={() => setPreview(null)}
+        >
           {links.map((link, index) => (
             <Link
               key={link.id}
               style={{ "--link-index": index } as CSSProperties}
               href={`${home ? "" : "/"}#${link.id}`}
               aria-current={home && active === link.id ? "location" : undefined}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") setPreview(index);
+              }}
+              onFocus={() => setPreview(index)}
               onClick={() => closeMenu(link.id)}
             >
               <span className="slot-roll">
@@ -143,7 +162,12 @@ export function Header({ home = false }: { home?: boolean }) {
             </Link>
           ))}
         </nav>
-        <Link className="nav-contact" href={`${home ? "" : "/"}#contact`} data-magnetic>
+        <Link
+          className="nav-contact"
+          href={`${home ? "" : "/"}#contact`}
+          aria-current={home && active === "contact" ? "location" : undefined}
+          data-magnetic
+        >
           <span className="slot-roll">
             <span className="slot-roll-primary">Let’s talk</span>
             <span className="slot-roll-clone" aria-hidden="true">
