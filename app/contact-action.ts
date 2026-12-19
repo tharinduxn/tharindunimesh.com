@@ -2,8 +2,9 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { limits, publicEmail, type Inquiry } from "@/lib/contact";
-import { contactEmail } from "@/lib/contact-email";
+import { confirmationEmail, contactEmail } from "@/lib/contact-email";
 
 export type ContactState =
   { status: "idle" | "sent" } | { status: "error"; error: string; values: Inquiry };
@@ -56,6 +57,25 @@ async function verifyTurnstile(token: string, hostname: string) {
   }
 }
 
+async function sendEmail(key: string, body: string, idempotencyKey: string) {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey,
+    },
+    body,
+    signal: AbortSignal.timeout(10000),
+  });
+  const result = await response.json().catch(() => null);
+  return {
+    accepted: response.ok && !!result?.id,
+    status: response.status,
+    message: result?.message,
+  };
+}
+
 export async function sendContact(_: ContactState, data: FormData): Promise<ContactState> {
   if (!(data instanceof FormData) || data.getAll("website").some(Boolean))
     return { status: "sent" };
@@ -103,28 +123,39 @@ export async function sendContact(_: ContactState, data: FormData): Promise<Cont
   if (rateLimited(email, ip))
     return fail("Please wait a few minutes before sending another message.");
 
-  const from = process.env.RESEND_FROM_EMAIL?.trim() || "onboarding@resend.dev";
+  const sender = process.env.RESEND_FROM_EMAIL?.trim() || "onboarding@resend.dev";
+  const from = `Tharindu Portfolio <${sender}>`;
   const body = JSON.stringify({
-    from: `Tharindu Portfolio <${from}>`,
+    from,
     to: [process.env.CONTACT_TO_EMAIL?.trim() || publicEmail],
     reply_to: email,
     ...contactEmail(values),
   });
 
+  const inquiryId = hash(body);
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": `contact/${hash(body)}`,
-      },
-      body,
-      signal: AbortSignal.timeout(10000),
-    });
-    const result = await response.json().catch(() => null);
-    if (response.ok && result?.id) return { status: "sent" };
-    if (response.status === 403) {
+    const result = await sendEmail(key, body, `contact/${inquiryId}`);
+    if (result.accepted) {
+      // A receipt failure must never invite a duplicate submission.
+      after(async () => {
+        const receipt = JSON.stringify({
+          from,
+          to: [email],
+          reply_to: publicEmail,
+          ...confirmationEmail(),
+        });
+        try {
+          const confirmation = await sendEmail(key, receipt, `confirmation/${inquiryId}`);
+          if (!confirmation.accepted) {
+            console.error("Resend did not accept the visitor confirmation", confirmation.status);
+          }
+        } catch {
+          console.error("Could not reach Resend for the visitor confirmation");
+        }
+      });
+      return { status: "sent" };
+    }
+    if (result.status === 403) {
       // Resend includes the account email in this error. Keep it out of logs and the UI.
       const reason = /testing emails to your own email address/i.test(result?.message)
         ? "Set CONTACT_TO_EMAIL to the Resend account email or use a verified sender."
@@ -134,7 +165,7 @@ export async function sendContact(_: ContactState, data: FormData): Promise<Cont
       console.error("Resend denied the contact email (403).", reason);
       return fail("The form is temporarily unavailable.");
     }
-    console.error("Resend did not accept the contact email", response.status);
+    console.error("Resend did not accept the contact email", result.status);
   } catch {
     console.error("Could not confirm the contact email with Resend");
   }

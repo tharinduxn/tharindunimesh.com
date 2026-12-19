@@ -13,6 +13,7 @@ const verifyUrl = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 let verification = { success: true, action: "contact", hostname: "127.0.0.1" };
 const tokens = [];
 const calls = [];
+const confirmations = [];
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (url, options) => {
   const endpoint = String(url instanceof Request ? url.url : url);
@@ -26,7 +27,14 @@ globalThis.fetch = async (url, options) => {
     return originalFetch(url, options);
   }
   const request = new Request(url, options);
-  calls.push({ headers: request.headers, body: await request.json() });
+  const delivery = { headers: request.headers, body: await request.json() };
+  if (request.headers.get("Idempotency-Key")?.startsWith("confirmation/")) {
+    confirmations.push(delivery);
+    if (delivery.body.to[0] === "sam5@example.com") return Response.json({}, { status: 503 });
+    if (delivery.body.to[0] === "sam6@example.com") throw new Error("Simulated network failure");
+    return Response.json({ id: "test-confirmation" });
+  }
+  calls.push(delivery);
   if (calls.at(-1).body.reply_to === "blocked@example.com") {
     return Response.json(
       {
@@ -139,6 +147,7 @@ try {
   await submit.click();
   await expect(form).toContainText("Please try again");
   await expect(message).toHaveValue(draft);
+  expect(confirmations).toHaveLength(0);
   await submit.click();
   await expect(form).toContainText("Message sent");
   await expect(message).toHaveValue("");
@@ -154,6 +163,21 @@ try {
   expect(body.html).toContain("Sam &amp; Jo");
   expect(body.html).toContain("<br>&lt;em&gt;");
   expect(body.text).toContain(draft);
+  await expect.poll(() => confirmations.length).toBe(1);
+  const receipt = confirmations[0];
+  expect(receipt.headers.get("Idempotency-Key")).toBe(
+    headers.get("Idempotency-Key").replace("contact/", "confirmation/"),
+  );
+  expect(receipt.body.from).toBe(body.from);
+  expect(receipt.body.to).toEqual(["sam@example.com"]);
+  expect(receipt.body.reply_to).toBe("tharinduxn@yahoo.com");
+  expect(receipt.body.subject).toContain("received your message");
+  for (const part of [receipt.body.html, receipt.body.text]) {
+    expect(part).toContain("reply to this email");
+    expect(part).not.toContain("inbox@example.com");
+    expect(part).not.toContain("Sam");
+    expect(part).not.toContain("Can we talk?");
+  }
 
   await form.getByLabel("Your name").fill("Sam");
   await form.getByLabel("Email address").fill("sam@example.com");
@@ -164,6 +188,7 @@ try {
   await submit.click();
   await expect(form).toContainText("Message sent");
   expect(calls).toHaveLength(2);
+  expect(confirmations).toHaveLength(1);
 
   for (const note of ["One more thing", "Too many requests"]) {
     await form.getByLabel("Your name").fill("Sam");
@@ -179,6 +204,10 @@ try {
   await expect(form).not.toContainText("private@example.com");
   await expect(message).toHaveValue("Too many requests");
   expect(calls).toHaveLength(4);
+  await expect.poll(() => confirmations.length).toBe(2);
+  expect(confirmations[1].headers.get("Idempotency-Key")).not.toBe(
+    receipt.headers.get("Idempotency-Key"),
+  );
   for (const id of [5, 6, 7]) {
     await form.getByLabel("Your name").fill("Sam");
     await form.getByLabel("Email address").fill(`sam${id}@example.com`);
@@ -187,6 +216,9 @@ try {
     await expect(form).toContainText(id === 7 ? "Please wait" : "Message sent");
   }
   expect(calls).toHaveLength(6);
+  await expect
+    .poll(() => confirmations.map(({ body }) => body.to[0]))
+    .toEqual(["sam@example.com", "sam@example.com", "sam5@example.com", "sam6@example.com"]);
   if (protectedBuild) {
     expect(tokens.length).toBeGreaterThan(6);
     expect(new Set(tokens).size).toBe(tokens.length);

@@ -80,7 +80,7 @@ Copy [`.env.example`](.env.example) to `.env.local` if the file doesn't exist. S
 - Set `RESEND_FROM_EMAIL` to a bare sender address on your [verified domain](https://resend.com/domains). The [Resend test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) can only send to the email address on your Resend account.
 - Set `CONTACT_TO_EMAIL` to your inbox. It defaults to the public portfolio address.
 
-The [server action](app/contact-action.ts) sends one [HTML and plain-text notification](lib/contact-email.ts) to that inbox. Replying goes to the visitor. Without a key, visitors can still use the direct email link.
+The [server action](app/contact-action.ts) sends the inquiry to your inbox. Once Resend accepts it, the app sends a separate [HTML and plain-text confirmation](lib/contact-email.ts) to the visitor. Use a verified sender to reach visitors. Replies to the inquiry go to the visitor, and replies to the confirmation go to the public portfolio address. The confirmation omits form content and the private inbox address. If it fails, the inquiry stays marked as sent. Without a key, visitors can still use the direct email link.
 
 ### Contact form spam protection
 
