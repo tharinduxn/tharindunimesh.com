@@ -143,6 +143,7 @@
 }
 .contact-form label {
   display: grid;
+  cursor: text;
   gap: 6px;
   min-width: 0;
   color: var(--ink);
@@ -154,6 +155,7 @@
   color: var(--accent);
 }
 .contact-form :is(input, textarea):not([hidden]) {
+  cursor: text;
   min-width: 0;
   width: 100%;
   min-height: 44px;

@@ -88,6 +88,17 @@ try {
   await page.locator("#contact").scrollIntoViewIfNeeded();
   await expect(page.locator("#contact h2")).toBeVisible();
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  const cursor = page.locator(".creative-cursor");
+  const form = page.locator(".contact-form");
+  for (const label of ["Your name", "Email address", "Message"]) {
+    const field = form.getByLabel(label);
+    await field.hover();
+    await expect(field).toHaveCSS("cursor", "text");
+    await expect(cursor).toBeHidden();
+  }
+  await page.locator("#contact h2").hover();
+  await expect(cursor).toBeVisible();
+  await expect(cursor).toHaveCSS("opacity", "1");
   await page.locator('.project-slide[aria-hidden="false"] h3 a').click();
   await expect
     .poll(() => page.evaluate(() => window.pageEntrances.join(" ")))

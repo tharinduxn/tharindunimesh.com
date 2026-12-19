@@ -120,6 +120,13 @@ export function CreativeCursor() {
       setCursorState("", "");
     };
 
+    // Keyboard navigation can start editing while the mouse is parked outside the field.
+    const onEdit = (event: Event) => {
+      if (visible && event.target instanceof Element && event.target.matches("input, textarea")) {
+        onPointerLeave();
+      }
+    };
+
     const onPointerDown = () => {
       cursor.dataset.pressed = "true";
     };
@@ -198,6 +205,8 @@ export function CreativeCursor() {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointermove", onMagnetMove, { passive: true });
     document.addEventListener("mouseleave", onPointerLeave);
+    document.addEventListener("focusin", onEdit);
+    document.addEventListener("input", onEdit);
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("pointerup", onPointerUp, { passive: true });
 
@@ -208,6 +217,8 @@ export function CreativeCursor() {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointermove", onMagnetMove);
       document.removeEventListener("mouseleave", onPointerLeave);
+      document.removeEventListener("focusin", onEdit);
+      document.removeEventListener("input", onEdit);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
     };
