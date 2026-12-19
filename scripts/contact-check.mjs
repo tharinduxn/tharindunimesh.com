@@ -4,14 +4,25 @@ import { chromium, expect } from "@playwright/test";
 import next from "next";
 import AxeBuilder from "@axe-core/playwright";
 
-// Run the production build locally and intercept only the outbound mail request.
+// Exercise the production build without sending visitor data or contacting either provider.
 process.env.RESEND_API_KEY = "";
+process.env.TURNSTILE_SECRET_KEY = "";
 process.env.RESEND_FROM_EMAIL = "portfolio@example.com";
 process.env.CONTACT_TO_EMAIL = "inbox@example.com";
+const verifyUrl = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+let verification = { success: true, action: "contact", hostname: "127.0.0.1" };
+const tokens = [];
 const calls = [];
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (url, options) => {
-  if (String(url instanceof Request ? url.url : url) !== "https://api.resend.com/emails") {
+  const endpoint = String(url instanceof Request ? url.url : url);
+  if (endpoint === verifyUrl) {
+    const data = await new Request(url, options).formData();
+    tokens.push(data.get("response"));
+    if (data.get("secret") !== "test-secret") return Response.json({ success: false });
+    return Response.json(verification);
+  }
+  if (endpoint !== "https://api.resend.com/emails") {
     return originalFetch(url, options);
   }
   const request = new Request(url, options);
@@ -36,10 +47,45 @@ await once(server, "listening");
 const browser = await chromium.launch({ channel: process.env.QA_BROWSER || "chrome" });
 try {
   const context = await browser.newContext({ reducedMotion: "reduce" });
+  // Simulate Vercel's trusted edge on the loopback test server.
+  process.env.VERCEL = "1";
+  await context.setExtraHTTPHeaders({ "x-vercel-forwarded-for": "192.0.2.1" });
   const page = await context.newPage();
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page.route("https://challenges.cloudflare.com/**", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: `
+        let next = 0;
+        window.turnstile = {
+          ready: cb => cb(),
+          render(el, opts) {
+            const field = document.createElement("input");
+            field.type = "hidden";
+            field.name = "cf-turnstile-response";
+            el.append(field);
+            this.reset = () => {
+              field.value = "test-token-" + ++next;
+              opts.callback(field.value);
+            };
+            this.reset();
+            return "test-widget";
+          },
+          remove() {},
+        };
+        window.onloadTurnstileCallback();
+      `,
+    }),
+  );
+  const response = await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  const security = response.headers();
+  expect(security["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(security["content-security-policy"]).toContain("form-action 'self'");
+  expect(security["content-security-policy"]).not.toContain("unsafe-eval");
+  expect(security["x-content-type-options"]).toBe("nosniff");
+  expect(security["x-powered-by"]).toBeUndefined();
   const form = page.locator(".contact-form");
   const submit = form.getByRole("button");
+  const protectedBuild = await submit.isDisabled();
   const message = form.getByLabel("Message");
   const draft = "A small project & a question.\n<em>Can we talk?</em>";
   const axe = await new AxeBuilder({ page }).include("#contact").analyze();
@@ -49,6 +95,15 @@ try {
   await message.fill("   ");
   await submit.click();
   await expect(form).toContainText("Write a message");
+  await form.getByLabel("Your name").fill("Sam\u202e");
+  await message.fill(draft);
+  await submit.click();
+  await expect(form).toContainText("Enter your name");
+  await form.getByLabel("Your name").fill("Sam & Jo");
+  await form.getByLabel("Email address").fill("sam..example@example.com");
+  await submit.click();
+  await expect(form).toContainText("Enter a valid email");
+  await form.getByLabel("Email address").fill("sam@example.com");
   await message.fill(draft);
   await submit.click();
   await expect(form).toContainText("temporarily unavailable");
@@ -56,6 +111,31 @@ try {
   expect(calls).toHaveLength(0);
 
   process.env.RESEND_API_KEY = "local-test-only";
+  // Either key on its own must block sending. With both keys, verify action and host.
+  if (!protectedBuild) process.env.TURNSTILE_SECRET_KEY = "test-secret";
+  await submit.click();
+  await expect(form).toContainText("Verification failed");
+  expect(calls).toHaveLength(0);
+  if (protectedBuild) {
+    process.env.TURNSTILE_SECRET_KEY = "test-secret";
+    const valid = verification;
+    for (const invalid of [
+      { success: false },
+      { ...valid, action: "other" },
+      { ...valid, hostname: "example.com" },
+    ]) {
+      verification = invalid;
+      const count = tokens.length;
+      await submit.click();
+      await expect.poll(() => tokens.length).toBe(count + 1);
+      await expect(form).toContainText("Verification failed");
+      await expect(message).toHaveValue(draft);
+      expect(calls).toHaveLength(0);
+    }
+    verification = valid;
+  } else {
+    process.env.TURNSTILE_SECRET_KEY = "";
+  }
   await submit.click();
   await expect(form).toContainText("Please try again");
   await expect(message).toHaveValue(draft);
@@ -99,6 +179,26 @@ try {
   await expect(form).not.toContainText("private@example.com");
   await expect(message).toHaveValue("Too many requests");
   expect(calls).toHaveLength(4);
+  for (const id of [5, 6, 7]) {
+    await form.getByLabel("Your name").fill("Sam");
+    await form.getByLabel("Email address").fill(`sam${id}@example.com`);
+    await message.fill(`New inquiry ${id}`);
+    await submit.click();
+    await expect(form).toContainText(id === 7 ? "Please wait" : "Message sent");
+  }
+  expect(calls).toHaveLength(6);
+  if (protectedBuild) {
+    expect(tokens.length).toBeGreaterThan(6);
+    expect(new Set(tokens).size).toBe(tokens.length);
+    await page.route("https://challenges.cloudflare.com/**", (route) => route.abort());
+    await page.reload();
+    await message.fill(draft);
+    await expect(form).toContainText("Couldn’t verify your browser");
+    await expect(form.getByRole("link", { name: "Email me directly" })).toBeVisible();
+    await expect(submit).toBeDisabled();
+    await expect(message).toHaveValue(draft);
+  }
+  console.log("Turnstile widget configured in this build:", protectedBuild);
   console.log("Contact form and Resend payload checks passed.");
 } catch (error) {
   console.error(error);

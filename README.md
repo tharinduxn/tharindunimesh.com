@@ -80,7 +80,15 @@ Copy [`.env.example`](.env.example) to `.env.local` if the file doesn't exist. S
 - Set `RESEND_FROM_EMAIL` to a bare sender address on your [verified domain](https://resend.com/domains). The [Resend test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) can only send to the email address on your Resend account.
 - Set `CONTACT_TO_EMAIL` to your inbox. It defaults to the public portfolio address.
 
-The [server action](app/contact-action.ts) sends one [HTML and plain-text notification](lib/contact-email.ts) to that inbox. Replying goes to the visitor. Without a key, visitors can still use the direct email link. The burst limit applies per server process. For multiple instances, configure shared rate limits on your host.
+The [server action](app/contact-action.ts) sends one [HTML and plain-text notification](lib/contact-email.ts) to that inbox. Replying goes to the visitor. Without a key, visitors can still use the direct email link.
+
+### Contact form spam protection
+
+1. Create a [Cloudflare Turnstile widget](https://dash.cloudflare.com/?to=/:account/turnstile) in **Managed** mode. Allow only the hostnames that serve the portfolio. Use a separate widget for local development.
+2. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to the public site key and `TURNSTILE_SECRET_KEY` to its private secret in the hosting environment. Keep the secret server-side. Rebuild and redeploy whenever the public key changes.
+3. Submit a test message on your domain. Check the inbox and Resend delivery log. The form loads Turnstile on focus and displays a challenge only when needed. The server checks the result, hostname and action before sending.
+
+Both keys blank disables Turnstile. Setting only one key blocks submissions. The hidden spam trap, validation and ten-minute limits still apply without Turnstile. Each server process allows three attempts per email address, six per Vercel client IP and twenty in total. For multiple instances, add a shared rate limit for contact POST requests on your host. These controls cover the form only. The public email address remains visible.
 
 ## Make it yours
 

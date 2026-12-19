@@ -173,6 +173,24 @@
 .contact-form textarea {
   resize: vertical;
 }
+.message-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.message-label span {
+  font:
+    11px/1.4 var(--font-geist-mono),
+    monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.contact-check {
+  margin-inline: auto;
+}
+.contact-check:has(iframe:focus-visible) {
+  outline: 2px solid var(--accent);
+}
 .contact-form :is(input, textarea)::placeholder {
   color: #706f68;
 }
@@ -193,8 +211,32 @@
   min-width: 188px;
 }
 .contact-send .button:disabled {
-  cursor: wait;
+  cursor: default;
   opacity: 0.7;
+}
+.contact-send .button[aria-busy="true"] {
+  cursor: wait;
+}
+.send-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+.contact-success,
+.contact-verification {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.contact-feedback svg {
+  flex: none;
+  color: var(--accent);
+}
+.contact-success svg {
+  background: var(--accent-soft);
+  border-radius: 50%;
 }
 .contact-feedback {
   font-size: 13px;
@@ -207,11 +249,37 @@
   text-underline-offset: 3px;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .send-spinner {
+    animation: send-spin 800ms linear infinite;
+  }
+  .contact-feedback p {
+    animation: feedback-in 320ms var(--ease-out);
+  }
+  .contact-success path {
+    stroke-dasharray: 18;
+    animation: send-check 480ms var(--ease-out);
+  }
   .contact-stamp {
     transition: transform 0.65s var(--ease-out);
   }
   .contact-card:focus-within .contact-stamp {
     transform: rotate(-5deg) translateY(-2px);
+  }
+}
+@keyframes send-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes send-check {
+  from {
+    stroke-dashoffset: 18;
   }
 }
 @container (max-width: 405px) {
@@ -229,6 +297,8 @@
   }
   .contact-feedback p {
     margin-top: 14px;
+    text-align: center;
+    justify-content: center;
   }
 }
 @media (width < 768px) {
